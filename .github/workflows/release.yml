@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     # Manual runs are only allowed from dev or main, so a feature branch can never be tagged.
-    if: ${{ github.ref_name == 'dev' || github.ref_name == 'main' }}
+    if: ${{ github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
 
     permissions:
