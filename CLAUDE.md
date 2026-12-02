@@ -8,7 +8,7 @@ Personal portfolio for Mridul Roy (`d4rkr0n1n.github.io`): a single-page, dark, 
 
 ## Stack
 
-- Next.js 16 (App Router), React 19, TypeScript (strict)
+- Next.js 16 (App Router), React 19, TypeScript 7 (strict)
 - Tailwind CSS 4 via `@tailwindcss/postcss`, using a legacy JS config loaded with `@config "../tailwind.config.ts"` in `app/globals.css`
 - `lucide-react` icons, `next/font/google` (DM Mono and Space Grotesk)
 - Path alias: `@/*` → repo root
@@ -21,8 +21,10 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
-npm run lint       # next lint
+npm run start      # serve the production build locally (Pages serves the static ./out instead)
 ```
+
+`npm run lint` still maps to `next lint`, which Next.js 16 removed (it now fails with "Invalid project directory"). There is no ESLint config either, so don't rely on it.
 
 There is no test suite. Before you call a change done, run `npm run typecheck` and `npm run build`.
 
@@ -31,21 +33,27 @@ There is no test suite. Before you call a change done, run `npm run typecheck` a
 ```
 app/
   layout.tsx        # metadata (metadataBase, Open Graph, Twitter/X), viewport, fonts, <html>/<body>
-  page.tsx          # the whole page: data arrays at top (stack, experiences, projects) + all sections
-  globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .glow-text)
+  page.tsx          # the whole page: data arrays at top (RESUME_URL, stack, experiences, projects), then top banner, sticky header (desktop + mobile nav), hero with Terminal, sections #about, #work, toolbox (no id), #experience, #contact, footer, ContactModal
+  globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .noise, .glow-text, .terminal-scroll), reduced-motion rule
   icon.svg          # favicon (Next.js file convention)
   og.png/route.tsx  # 1200×630 link-preview image built with next/og, statically exported as /og.png
 components/
-  Terminal.tsx      # interactive terminal; commands live in the `commands` map
-  ContactModal.tsx  # "Initiate Contact" dialog (Email, LinkedIn, Telegram); channels in the `channels` array
+  Terminal.tsx      # interactive terminal; commands live in the `commands` map (help, about, skills, experience, projects, contact, resume, sudo, clear)
+  ContactModal.tsx  # "Initiate Contact" dialog (role="dialog", focus trap, Escape to close); channels in the `channels` array
 public/
   resume/Mridul_Roy_Resume.pdf  # downloadable resume; linked via `RESUME_URL` in page.tsx and the terminal `resume` command
+docs/
+  screenshot-hero.png  # screenshot used in README.md
 .claude/skills/
   sync-docs/        # skill that keeps README.md, AGENTS.md, CLAUDE.md and DESIGN.md in sync with the code
-tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, keyframes
-.github/workflows/
-  nextjs.yml                      # deploy to GitHub Pages on push to main
-  build-check-on-development.yml  # build check on push to development
+tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, glow shadow, keyframes (blink, rise, scan)
+next.config.mjs     # empty config; static export settings are injected in CI
+.github/
+  dependabot.yml    # weekly npm + github-actions updates
+  workflows/
+    nextjs.yml                      # deploy to GitHub Pages on push to main
+    build-check-on-dev.yml          # typecheck + build on push to dev (Node 20, no deploy)
+    release.yml                     # tag + GitHub release on push to dev (pre-release) / main
 ```
 
 ## Conventions
@@ -63,13 +71,20 @@ tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream
 
 ## Deployment notes
 
-- Production deploys to **GitHub Pages** through `.github/workflows/nextjs.yml` (Node 20). The README mentions Vercel, but Pages is what actually runs.
+- Production deploys to **GitHub Pages** through `.github/workflows/nextjs.yml` (Node 20, `npm ci`, `next build`, upload `./out`).
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
-- `build-check-on-development.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
+- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. It has two jobs, `build` and `promote-latest`, and both need only `contents: write`.
+  - **Versions:** `vMAJOR.MINOR.BUILD.REVISION`, each part 0–99 with no leading zeros. `dev` bumps REVISION (`v0.0.3.7` → `v0.0.3.8`); `main` bumps BUILD and resets REVISION (`v0.0.3.8` → `v0.0.4.0`). A part that passes 99 resets to `0` and carries into the next; MAJOR never wraps, so the run fails after `v99.99.99.99`. With no tags, the first release is `v0.0.0.1` from `dev` or `v0.0.1.0` from `main`. Both branches share one tag sequence, and only tags with four 1–2 digit parts count, compared numerically with `sort -V`.
+  - **Manual runs** are allowed only from the `dev` or `main` branch and follow that branch's rule. The job compares the full ref (`refs/heads/...`), so a tag with the same name doesn't pass.
+  - **Claiming a version:** the `build` job has no concurrency group, because GitHub would cancel queued runs. Each run pushes an annotated tag whose message names the branch and run ID. If the push fails, the run asks GitHub (`git ls-remote`) what the tag points to: another run's tag means retry with the next version (up to 10 times); its own tag means the push actually landed; no tag means a permission, ruleset or network error, and the run fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version.
+  - **Publishing:** `gh release create --verify-tag --generate-notes`. `dev` releases are pre-releases and never Latest. `main` releases are marked Latest when created, then `promote-latest` (main only) marks the highest-numbered `main` release as Latest, so out-of-order runs can't leave Latest on an older version. Only `promote-latest` has a concurrency group; a cancelled queued promote is redundant, but it shows that workflow run as "cancelled" in Actions.
+- `build-check-on-dev.yml` runs `npm ci`, `npm run typecheck` and `npm run build` on Node 20 for every push to `dev`. It deploys nothing and has its own concurrency group, so it never queues behind or cancels a `main` deploy in the `pages` group.
 
 ## Git
 
-- Default branch: `main`. Pushing to `main` deploys.
+- Default branch: `main`. Pushing to `main` deploys and creates a release.
+- `dev` is the integration branch. Pushes to it run the build check and create a pre-release.
+- Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.

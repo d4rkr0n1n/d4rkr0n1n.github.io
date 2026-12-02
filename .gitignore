@@ -4,8 +4,9 @@ node_modules/
 .next/
 out/
 next-env.d.ts
+# TypeScript incremental build cache
+*.tsbuildinfo
 # Ignore environment variable files
-
 .env
 .env.local
 .env.development.local
@@ -23,3 +24,13 @@ coverage/
 
 # Ignore editor specific files
 *.swp
+.vscode/
+.idea/
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ignore local, per-user Claude Code settings (shared .claude/skills stay tracked)
+.claude/settings.local.json
