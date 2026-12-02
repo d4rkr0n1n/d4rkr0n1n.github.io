@@ -7,6 +7,8 @@ A dark, terminal-forward, dry-humored personal portfolio.
 
 **Live:** https://d4rkr0n1n.github.io
 
+![Portfolio hero: "I make systems behave." with the interactive terminal](docs/screenshot-hero.png)
+
 ## Stack
 - Next.js 16 App Router + React 19 + TypeScript (strict)
 - Tailwind CSS 4 (via `@tailwindcss/postcss`, JS config loaded with `@config`)
