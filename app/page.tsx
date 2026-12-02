@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, ChevronRight, Clipboard, Code2, Cpu, Download, Github, Linkedin, LockKeyhole, Mail, Menu, Send, Server, Shield, TerminalSquare, X, Zap } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, ChevronRight, Clipboard, Code2, Cpu, Download, LockKeyhole, Mail, Menu, Send, Server, Shield, TerminalSquare, X, Zap } from "lucide-react";
+import { Github, Linkedin } from "@/components/BrandIcons";
 import { Terminal } from "@/components/Terminal";
 import { ContactModal } from "@/components/ContactModal";
 

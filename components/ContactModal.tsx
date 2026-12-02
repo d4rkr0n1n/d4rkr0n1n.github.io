@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowUpRight, Linkedin, Mail, Send, TerminalSquare, X } from "lucide-react";
+import { ArrowUpRight, Mail, Send, TerminalSquare, X } from "lucide-react";
+import { Linkedin } from "@/components/BrandIcons";
 
 const channels = [
   { label: "EMAIL", value: "midlry.mr@gmail.com", href: "mailto:midlry.mr@gmail.com", icon: Mail, external: false },
