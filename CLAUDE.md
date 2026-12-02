@@ -52,8 +52,8 @@ next.config.mjs     # empty config; static export settings are injected in CI
   dependabot.yml    # weekly npm + github-actions updates
   workflows/
     nextjs.yml                      # deploy to GitHub Pages on push to main
-    build-check-on-development.yml  # build check on push to development
-    release.yml                     # tag + GitHub release on push to development/main
+    build-check-on-dev.yml          # build check on push to dev
+    release.yml                     # tag + GitHub release on push to dev (pre-release) / main
 ```
 
 ## Conventions
@@ -75,12 +75,12 @@ next.config.mjs     # empty config; static export settings are injected in CI
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
-- `release.yml` tags and publishes a GitHub release on every push to `development` or `main` (or a manual run). Both branches share one tag sequence. Versions are `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros (e.g. `v1.2.10.4`). Each run bumps REVISION, and a part that passes 99 resets to `0` and carries into the next. Only tags with four 1–2 digit parts count when finding the latest, compared numerically with `sort -V`; with none, the first release is `v0.0.0.1`. It uses `actions/checkout@v4` and `actions/create-release@v1`; the latter is archived and unmaintained, so prefer `gh release create` if the release step needs changes.
-- `build-check-on-development.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
+- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`; manual runs are allowed only from those two branches. Versions are `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros. `dev` bumps REVISION (`v0.0.3.7` → `v0.0.3.8`) and is published as a pre-release; `main` bumps BUILD and resets REVISION (`v0.0.3.8` → `v0.0.4.0`) and becomes "Latest". Manual runs follow the branch they run on. A part that passes 99 resets to `0` and carries into the next; MAJOR never wraps, so the run fails after `v99.99.99.99`. With no tags, the first release is `v0.0.0.1` from `dev` or `v0.0.1.0` from `main`. Only tags with four 1–2 digit parts count, compared numerically with `sort -V`. Both branches share one tag sequence. There is no concurrency group (it would cancel queued runs): each run claims its version by pushing an annotated tag whose message names the branch and run ID. If the push is rejected because the tag already exists, the run refetches and retries (up to 10 times); any other push error fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version. `gh release create --verify-tag --generate-notes` publishes the release. The job needs only `contents: write`.
+- `build-check-on-dev.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
 
 ## Git
 
 - Default branch: `main`. Pushing to `main` deploys and creates a release.
-- `development` is the integration branch (its build-check workflow is outdated, see above).
+- `dev` is the integration branch (its build-check workflow is outdated, see above).
 - Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.

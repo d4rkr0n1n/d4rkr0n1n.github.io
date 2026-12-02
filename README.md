@@ -31,7 +31,7 @@ If the dev server reports a module-format error after config changes, stop it, d
 
 Every push to `main` builds and deploys the site to **GitHub Pages** through [`.github/workflows/nextjs.yml`](.github/workflows/nextjs.yml). `actions/configure-pages` injects the static-export settings at build time and the `out/` folder is published.
 
-Pushes to `development` and `main` also create a tagged GitHub release through [`.github/workflows/release.yml`](.github/workflows/release.yml), versioned `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros (e.g. `v0.0.0.1`, `v1.2.10.4`).
+Pushes to `dev` and `main` also create a tagged GitHub release through [`.github/workflows/release.yml`](.github/workflows/release.yml), versioned `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros. `dev` pushes bump REVISION and publish a pre-release (`v0.0.3.7` → `v0.0.3.8`); `main` pushes bump BUILD, reset REVISION and publish the latest release (`v0.0.3.8` → `v0.0.4.0`).
 
 Because the site is a static export, avoid server-only features such as API routes, server actions, dynamic SSR and `next/image` optimisation.
 
