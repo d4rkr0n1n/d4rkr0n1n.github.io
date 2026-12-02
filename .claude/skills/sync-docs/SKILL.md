@@ -52,7 +52,7 @@ Read the changed files. Also re-check these, since they drive most doc content:
 ### CLAUDE.md (for Claude Code)
 - Keep the sections: Project, Stack, Commands, Layout, Conventions, Deployment notes, Git.
 - The Layout tree must list every file in `app/` and `components/` and the workflows.
-- Remove deployment warnings once they're fixed, such as the outdated `build-check-on-development.yml` note.
+- Remove deployment warnings once the problem they describe is fixed.
 
 ### DESIGN.md (design system)
 - Pull hex values, sizes and class names straight from the code. Don't round or rename them.
