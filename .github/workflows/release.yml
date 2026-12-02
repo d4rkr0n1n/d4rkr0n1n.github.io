@@ -15,17 +15,17 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-      # Version format: vMAJOR.MINOR.BUILD.REVISION, each part 2 digits (00-99), e.g. v01.02.03.04.
-      # Each run bumps REVISION; when a part passes 99 it resets to 00 and carries into the next part.
+      # Version format: vMAJOR.MINOR.BUILD.REVISION, each part 0-99 with no leading zero, e.g. v1.2.10.4.
+      # Each run bumps REVISION; when a part passes 99 it resets to 0 and carries into the next part.
       - name: Get version
         id: version
         run: |
           git fetch --tags
-          # Fixed-width parts, so a plain lexical sort orders the tags correctly.
-          latest_tag=$(git tag --list 'v[0-9][0-9].[0-9][0-9].[0-9][0-9].[0-9][0-9]' | sort | tail -n 1)
-          latest_tag=${latest_tag:-v00.00.00.00}
+          # Parts are 1 or 2 digits, so sort numerically per part (sort -V), not lexically.
+          latest_tag=$(git tag --list 'v*' | grep -E '^v[0-9]{1,2}(\.[0-9]{1,2}){3}$' | sort -V | tail -n 1 || true)
+          latest_tag=${latest_tag:-v0.0.0.0}
           IFS='.' read -r major minor build revision <<< "${latest_tag#v}"
-          # 10# forces base 10 so parts like "08" aren't read as octal.
+          # 10# forces base 10 so a zero-padded part like "08" isn't read as octal.
           major=$((10#$major)); minor=$((10#$minor)); build=$((10#$build)); revision=$((10#$revision))
           revision=$(((revision + 1) % 100))
           if [ $revision -eq 0 ]; then
@@ -37,7 +37,7 @@ jobs:
               fi
             fi
           fi
-          version=$(printf 'v%02d.%02d.%02d.%02d' "$major" "$minor" "$build" "$revision")
+          version="v$major.$minor.$build.$revision"
           echo "Latest tag: $latest_tag -> new version: $version"
           echo "version=$version" >> $GITHUB_OUTPUT
       - name: Create Release

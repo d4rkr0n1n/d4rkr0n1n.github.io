@@ -8,7 +8,7 @@ Personal portfolio for Mridul Roy (`d4rkr0n1n.github.io`): a single-page, dark, 
 
 ## Stack
 
-- Next.js 16 (App Router), React 19, TypeScript (strict)
+- Next.js 16 (App Router), React 19, TypeScript 7 (strict)
 - Tailwind CSS 4 via `@tailwindcss/postcss`, using a legacy JS config loaded with `@config "../tailwind.config.ts"` in `app/globals.css`
 - `lucide-react` icons, `next/font/google` (DM Mono and Space Grotesk)
 - Path alias: `@/*` → repo root
@@ -21,8 +21,9 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
-npm run lint       # next lint
 ```
+
+`npm run lint` still maps to `next lint`, which Next.js 16 removed (it now fails with "Invalid project directory"). There is no ESLint config either, so don't rely on it.
 
 There is no test suite. Before you call a change done, run `npm run typecheck` and `npm run build`.
 
@@ -31,22 +32,27 @@ There is no test suite. Before you call a change done, run `npm run typecheck` a
 ```
 app/
   layout.tsx        # metadata (metadataBase, Open Graph, Twitter/X), viewport, fonts, <html>/<body>
-  page.tsx          # the whole page: data arrays at top (stack, experiences, projects) + all sections
-  globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .glow-text)
+  page.tsx          # the whole page: data arrays at top (RESUME_URL, stack, experiences, projects), then top banner, sticky header (desktop + mobile nav), hero with Terminal, sections #about, #work, toolbox (no id), #experience, #contact, footer, ContactModal
+  globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .noise, .glow-text, .terminal-scroll), reduced-motion rule
   icon.svg          # favicon (Next.js file convention)
   og.png/route.tsx  # 1200×630 link-preview image built with next/og, statically exported as /og.png
 components/
-  Terminal.tsx      # interactive terminal; commands live in the `commands` map
-  ContactModal.tsx  # "Initiate Contact" dialog (Email, LinkedIn, Telegram); channels in the `channels` array
+  Terminal.tsx      # interactive terminal; commands live in the `commands` map (help, about, skills, experience, projects, contact, resume, sudo, clear)
+  ContactModal.tsx  # "Initiate Contact" dialog (role="dialog", focus trap, Escape to close); channels in the `channels` array
 public/
   resume/Mridul_Roy_Resume.pdf  # downloadable resume; linked via `RESUME_URL` in page.tsx and the terminal `resume` command
+docs/
+  screenshot-hero.png  # screenshot used in README.md
 .claude/skills/
   sync-docs/        # skill that keeps README.md, AGENTS.md, CLAUDE.md and DESIGN.md in sync with the code
-tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, keyframes
-.github/workflows/
-  nextjs.yml                      # deploy to GitHub Pages on push to main
-  build-check-on-development.yml  # build check on push to development
-  release.yml                     # tag + GitHub release on push to dev/main
+tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, glow shadow, keyframes (blink, rise, scan)
+next.config.mjs     # empty config; static export settings are injected in CI
+.github/
+  dependabot.yml    # weekly npm + github-actions updates
+  workflows/
+    nextjs.yml                      # deploy to GitHub Pages on push to main
+    build-check-on-development.yml  # build check on push to development
+    release.yml                     # tag + GitHub release on push to dev/main
 ```
 
 ## Conventions
@@ -64,14 +70,15 @@ tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream
 
 ## Deployment notes
 
-- Production deploys to **GitHub Pages** through `.github/workflows/nextjs.yml` (Node 20). The README mentions Vercel, but Pages is what actually runs.
+- Production deploys to **GitHub Pages** through `.github/workflows/nextjs.yml` (Node 20, `npm ci`, `next build`, upload `./out`).
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
-- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. Versions are `vMAJOR.MINOR.BUILD.REVISION` with two digits per part (e.g. `v01.02.03.04`). Each run bumps REVISION, and a part that passes 99 resets to `00` and carries into the next. Only tags in that exact format count when finding the latest; with none, the first release is `v00.00.00.01`.
+- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. There is no `dev` branch on the remote (the integration branch is `development`), so in practice only `main` pushes and manual runs create releases. Versions are `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros (e.g. `v1.2.10.4`). Each run bumps REVISION, and a part that passes 99 resets to `0` and carries into the next. Only tags with four 1–2 digit parts count when finding the latest, compared numerically with `sort -V`; with none, the first release is `v0.0.0.1`.
 - `build-check-on-development.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
 
 ## Git
 
-- Default branch: `main`. Pushing to `main` deploys.
+- Default branch: `main`. Pushing to `main` deploys and creates a release.
+- `development` is the integration branch (its build-check workflow is outdated, see above).
 - Commit only when asked.
