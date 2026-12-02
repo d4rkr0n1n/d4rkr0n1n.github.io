@@ -40,6 +40,7 @@ app/
 components/
   Terminal.tsx      # interactive terminal; commands live in the `commands` map (help, about, skills, experience, projects, contact, resume, sudo, clear)
   ContactModal.tsx  # "Initiate Contact" dialog (role="dialog", focus trap, Escape to close); channels in the `channels` array
+  BrandIcons.tsx    # inline SVG `Github` / `Linkedin` icons (lucide-react v1 dropped brand logos; don't import them from lucide)
 public/
   resume/Mridul_Roy_Resume.pdf  # downloadable resume; linked via `RESUME_URL` in page.tsx and the terminal `resume` command
 docs/
@@ -66,7 +67,7 @@ next.config.mjs     # empty config; static export settings are injected in CI
 - Don't use show-specific assets or quotes. The theme is "inspired by", not an imitation.
 - Keep accessibility intact: `aria-label`s, `aria-expanded` on toggles, `role="log"` on the terminal, and the reduced-motion rule in `globals.css`.
 - External links use `target="_blank" rel="noopener noreferrer"`.
-- Contact details (email, LinkedIn, Telegram: `d4rkr0n1n`) appear in `page.tsx`, `Terminal.tsx` and `ContactModal.tsx`. Keep all three in sync.
+- Contact details (email, LinkedIn, Telegram: `d4rkr0n1n`, GitHub Discussions + new Q&A question links) appear in `page.tsx`, `Terminal.tsx` and `ContactModal.tsx`. Keep all three in sync.
 - **Docs:** after changing features, styling, config or workflows, run the `sync-docs` skill so README.md, AGENTS.md, CLAUDE.md and DESIGN.md stay accurate. Never edit the `nextjs-agent-rules` block in AGENTS.md.
 
 ## Deployment notes
