@@ -3,6 +3,7 @@ node_modules/
 # Add all next js related ignored files
 .next/
 out/
+next-env.d.ts
 # Ignore environment variable files
 
 .env
