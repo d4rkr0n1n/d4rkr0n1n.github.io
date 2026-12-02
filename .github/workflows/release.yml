@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Version format: vMAJOR.MINOR.BUILD.REVISION, each part 0-99 with no leading zero, e.g. v1.2.10.4.
       # dev bumps REVISION; main bumps BUILD and resets REVISION to 0. Manual runs follow the branch they run on.
       # When a part passes 99 it resets to 0 and carries into the next part. MAJOR never wraps: past 99 the run fails.
