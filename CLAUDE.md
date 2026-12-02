@@ -21,6 +21,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
+npm run start      # serve the production build locally (Pages serves the static ./out instead)
 ```
 
 `npm run lint` still maps to `next lint`, which Next.js 16 removed (it now fails with "Invalid project directory"). There is no ESLint config either, so don't rely on it.
@@ -52,7 +53,7 @@ next.config.mjs     # empty config; static export settings are injected in CI
   workflows/
     nextjs.yml                      # deploy to GitHub Pages on push to main
     build-check-on-development.yml  # build check on push to development
-    release.yml                     # tag + GitHub release on push to dev/main
+    release.yml                     # tag + GitHub release on push to development/main
 ```
 
 ## Conventions
@@ -74,11 +75,12 @@ next.config.mjs     # empty config; static export settings are injected in CI
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
-- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. There is no `dev` branch on the remote (the integration branch is `development`), so in practice only `main` pushes and manual runs create releases. Versions are `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros (e.g. `v1.2.10.4`). Each run bumps REVISION, and a part that passes 99 resets to `0` and carries into the next. Only tags with four 1–2 digit parts count when finding the latest, compared numerically with `sort -V`; with none, the first release is `v0.0.0.1`.
+- `release.yml` tags and publishes a GitHub release on every push to `development` or `main` (or a manual run). Both branches share one tag sequence. Versions are `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros (e.g. `v1.2.10.4`). Each run bumps REVISION, and a part that passes 99 resets to `0` and carries into the next. Only tags with four 1–2 digit parts count when finding the latest, compared numerically with `sort -V`; with none, the first release is `v0.0.0.1`. It uses `actions/checkout@v4` and `actions/create-release@v1`; the latter is archived and unmaintained, so prefer `gh release create` if the release step needs changes.
 - `build-check-on-development.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
 
 ## Git
 
 - Default branch: `main`. Pushing to `main` deploys and creates a release.
 - `development` is the integration branch (its build-check workflow is outdated, see above).
+- Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.
