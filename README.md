@@ -39,7 +39,7 @@ Because the site is a static export, avoid server-only features such as API rout
 
 - Interactive terminal in the hero (`help`, `about`, `skills`, `experience`, `projects`, `contact`, `resume`, `sudo`, `clear`)
 - Resume download (`public/resume/Mridul_Roy_Resume.pdf`) from the header, mobile menu, hero and the terminal `resume` command
-- **Initiate Contact** popup with Email, LinkedIn and Telegram links
+- **Initiate Contact** popup with Email, LinkedIn, Telegram, All Discussions and Ask a Question links
 - Favicon (`app/icon.svg`) and a generated 1200×630 link-preview image (`/og.png`) with Open Graph and Twitter/X tags
 - Live IST clock in the footer and copy-email button in the contact section
 

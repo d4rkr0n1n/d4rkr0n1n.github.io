@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowUpRight, Mail, Send, TerminalSquare, X } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircleQuestionMark, MessagesSquare, Send, TerminalSquare, X } from "lucide-react";
 import { Linkedin } from "@/components/BrandIcons";
 
 const channels = [
   { label: "EMAIL", value: "midlry.mr@gmail.com", href: "mailto:midlry.mr@gmail.com", icon: Mail, external: false },
   { label: "LINKEDIN", value: "in/d4rkr0n1n", href: "https://linkedin.com/in/d4rkr0n1n", icon: Linkedin, external: true },
   { label: "TELEGRAM", value: "@d4rkr0n1n", href: "https://t.me/d4rkr0n1n", icon: Send, external: true },
+  { label: "ASK A QUESTION", value: "Start a new Q&A discussion", href: "https://github.com/d4rkr0n1n/d4rkr0n1n.github.io/discussions/new?category=q-a", icon: MessageCircleQuestionMark, external: true },
+  { label: "ALL DISCUSSIONS", value: "Browse every category", href: "https://github.com/d4rkr0n1n/d4rkr0n1n.github.io/discussions", icon: MessagesSquare, external: true },
 ];
 
 export function ContactModal({ open, onClose }: { open: boolean; onClose: () => void }) {

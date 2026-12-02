@@ -17,7 +17,7 @@ const commands: Record<string, string[]> = {
   skills: ["AWS · Azure · GCP · Terraform · Docker · Jenkins · GitHub Actions", "Vault · SonarQube · Kafka · Redis · Ollama · Langfuse"],
   experience: ["SBI (2024–2026): DevSecOps & secure platform delivery", "TCS (2021–2024): Cloud migrations, pipelines, infrastructure"],
   projects: ["01 / Secure delivery pipelines", "02 / Cloud-native modernization", "03 / Local LLM lab"],
-  contact: ["Email: midlry.mr@gmail.com", "GitHub: github.com/d4rkr0n1n"],
+  contact: ["Email: midlry.mr@gmail.com", "GitHub: github.com/d4rkr0n1n", "Discussions: github.com/d4rkr0n1n/d4rkr0n1n.github.io/discussions", "Ask: github.com/d4rkr0n1n/d4rkr0n1n.github.io/discussions/new?category=q-a"],
   resume: ["Fetching /resume/Mridul_Roy_Resume.pdf ... download started."],
   sudo: ["Access denied. Being confident is not the same as having permission."],
 };
