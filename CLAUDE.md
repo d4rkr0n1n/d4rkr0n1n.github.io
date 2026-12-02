@@ -46,6 +46,7 @@ tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream
 .github/workflows/
   nextjs.yml                      # deploy to GitHub Pages on push to main
   build-check-on-development.yml  # build check on push to development
+  release.yml                     # tag + GitHub release on push to dev/main
 ```
 
 ## Conventions
@@ -67,6 +68,7 @@ tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
+- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. Versions are `vMAJOR.MINOR.BUILD.REVISION` with two digits per part (e.g. `v01.02.03.04`). Each run bumps REVISION, and a part that passes 99 resets to `00` and carries into the next. Only tags in that exact format count when finding the latest; with none, the first release is `v00.00.00.01`.
 - `build-check-on-development.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
 
 ## Git
