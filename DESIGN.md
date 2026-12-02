@@ -71,8 +71,8 @@ Loaded with `next/font/google` in `app/layout.tsx`.
 Order in `app/page.tsx`:
 
 1. Announcement bar (`// ... //` joke line)
-2. Sticky header: logo `M_` with a blinking cursor, `/ABOUT /WORK /EXPERIENCE /CONTACT`, availability dot, "INITIATE CONTACT" CTA that opens the contact modal
-3. Hero (`#top`): headline and CTAs on the left, interactive `<Terminal/>` on the right
+2. Sticky header: logo `M_` with a blinking cursor, `/ABOUT /WORK /EXPERIENCE /CONTACT`, availability dot, secondary "RESUME" download button, "INITIATE CONTACT" CTA that opens the contact modal
+3. Hero (`#top`): headline and CTAs (INSPECT MY WORK, LET'S TALK, DOWNLOAD RESUME) on the left, interactive `<Terminal/>` on the right
 4. Stats strip
 5. `01 / WHO AM I` (`#about`)
 6. `02 / SELECTED SYSTEMS` (`#work`): project cards

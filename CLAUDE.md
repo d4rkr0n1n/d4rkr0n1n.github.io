@@ -38,6 +38,8 @@ app/
 components/
   Terminal.tsx      # interactive terminal; commands live in the `commands` map
   ContactModal.tsx  # "Initiate Contact" dialog (Email, LinkedIn, Telegram); channels in the `channels` array
+public/
+  resume/Mridul_Roy_Resume.pdf  # downloadable resume; linked via `RESUME_URL` in page.tsx and the terminal `resume` command
 .claude/skills/
   sync-docs/        # skill that keeps README.md, AGENTS.md, CLAUDE.md and DESIGN.md in sync with the code
 tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, keyframes

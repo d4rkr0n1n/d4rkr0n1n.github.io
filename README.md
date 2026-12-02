@@ -33,7 +33,8 @@ Because the site is a static export, avoid server-only features such as API rout
 
 ## Features
 
-- Interactive terminal in the hero (`help`, `about`, `skills`, `experience`, `projects`, `contact`, `sudo`, `clear`)
+- Interactive terminal in the hero (`help`, `about`, `skills`, `experience`, `projects`, `contact`, `resume`, `sudo`, `clear`)
+- Resume download (`public/resume/Mridul_Roy_Resume.pdf`) from the header, mobile menu, hero and the terminal `resume` command
 - **Initiate Contact** popup with Email, LinkedIn and Telegram links
 - Favicon (`app/icon.svg`) and a generated 1200×630 link-preview image (`/og.png`) with Open Graph and Twitter/X tags
 - Live IST clock in the footer and copy-email button in the contact section
@@ -43,6 +44,7 @@ Because the site is a static export, avoid server-only features such as API rout
 - `app/page.tsx`: hero text, experience, sample work, skills, links and contact section.
 - `components/Terminal.tsx`: terminal commands and replies.
 - `components/ContactModal.tsx`: contact channels in the Initiate Contact popup.
+- `public/resume/Mridul_Roy_Resume.pdf`: the downloadable resume. Replace the file and keep the name, or update `RESUME_URL` in `app/page.tsx` and the path in `Terminal.tsx`.
 - `app/layout.tsx`: metadata, Open Graph and Twitter/X tags, fonts.
 - `app/og.png/route.tsx`: the link-preview image.
 - `app/icon.svg`: the favicon.

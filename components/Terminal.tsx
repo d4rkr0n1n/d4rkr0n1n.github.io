@@ -12,12 +12,13 @@ const initial: Entry[] = [
   { kind: "warning", text: "Type 'help' to interrogate this system." },
 ];
 const commands: Record<string, string[]> = {
-  help: ["Available: about, skills, experience, projects, contact, sudo, clear, help"],
+  help: ["Available: about, skills, experience, projects, contact, resume, sudo, clear, help"],
   about: ["Forward Deployed Engineer. I translate complex requirements into systems that actually run.", "Former DevSecOps Engineer @ SBI · DevOps Engineer @ TCS"],
   skills: ["AWS · Azure · GCP · Terraform · Docker · Jenkins · GitHub Actions", "Vault · SonarQube · Kafka · Redis · Ollama · Langfuse"],
   experience: ["SBI (2024–2026): DevSecOps & secure platform delivery", "TCS (2021–2024): Cloud migrations, pipelines, infrastructure"],
   projects: ["01 / Secure delivery pipelines", "02 / Cloud-native modernization", "03 / Local LLM lab"],
   contact: ["Email: midlry.mr@gmail.com", "GitHub: github.com/d4rkr0n1n"],
+  resume: ["Fetching /resume/Mridul_Roy_Resume.pdf ... download started."],
   sudo: ["Access denied. Being confident is not the same as having permission."],
 };
 export function Terminal() {
@@ -29,6 +30,7 @@ export function Terminal() {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const cmd = value.trim().toLowerCase(); if (!cmd) return;
     setValue(""); if (cmd === "clear") { setHistory([]); return; }
+    if (cmd === "resume") { const a = document.createElement("a"); a.href = "/resume/Mridul_Roy_Resume.pdf"; a.download = ""; a.click(); }
     const next: Entry[] = [{ kind: "command", text: `mridul@localhost:~ $ ${value}` }, ...(commands[cmd] || [`command not found: ${cmd}. Try 'help'.`]).map((text) => ({ kind: "output" as const, text }))];
     setHistory((old) => [...old, ...next]);
   }
