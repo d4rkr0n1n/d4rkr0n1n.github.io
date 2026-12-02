@@ -3,12 +3,13 @@ on:
   push:
     branches: [ "dev" , "main" ]
   workflow_dispatch:
-# No concurrency group: GitHub keeps only one pending run per group and cancels the rest,
-# which would skip releases. Runs go in parallel instead, and the tag push below decides
-# who gets each version.
+# The build job has no concurrency group: GitHub keeps only one pending run per group and
+# cancels the rest, which would skip releases. Build runs go in parallel instead, and the tag
+# push below decides who gets each version. Only promote-latest has a group (see there).
 jobs:
   build:
-    # Manual runs are only allowed from dev or main, so a feature branch can never be tagged.
+    # Manual runs are only allowed from the dev or main branch. The full ref is compared because
+    # a manual run can also start from a tag, and a tag named dev or main would match ref_name.
     if: ${{ github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
 
@@ -85,13 +86,28 @@ jobs:
               echo "version=$version" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            # The push error text differs by case (a tag GitHub already advertised vs. two pushes
+            # landing at once), so ask GitHub directly what the tag points to now.
+            local_obj=$(git rev-parse "refs/tags/$version")
             git tag -d "$version" > /dev/null
-            # Only a lost race is worth retrying; permission, ruleset or network errors fail now.
-            if ! grep -qi "already exists" <<< "$push_output"; then
+            if ! remote_obj=$(git ls-remote --tags origin "refs/tags/$version" | cut -f1); then
+              echo "$push_output"
+              echo "::error::Pushing tag $version failed, and GitHub could not be asked whether it exists"
+              exit 1
+            fi
+            if [ "$remote_obj" = "$local_obj" ]; then
+              # The push reached GitHub even though it reported an error: the tag is ours.
+              echo "Reserved $version"
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ -z "$remote_obj" ]; then
+              # The tag still doesn't exist, so this wasn't a lost race: permission, ruleset or network.
               echo "$push_output"
               echo "::error::Pushing tag $version failed for a reason other than another run taking it"
               exit 1
             fi
+            echo "$version was taken by another run, retrying"
             sleep $((RANDOM % 5 + 1))
             git fetch --tags --force --quiet
           done
@@ -108,7 +124,37 @@ jobs:
             echo "Release $VERSION already exists"
             exit 0
           fi
-          # dev builds are pre-releases, so "Latest" always points at the newest main release.
-          flags=()
-          if [ "$BRANCH" = "dev" ]; then flags+=(--prerelease); fi
+          # dev builds are pre-releases and never Latest. main releases are marked Latest right
+          # away, so there is always one even if promote-latest fails; parallel runs can publish
+          # out of order, so promote-latest then corrects Latest to the highest version.
+          if [ "$BRANCH" = "dev" ]; then flags=(--prerelease --latest=false); else flags=(--latest); fi
           gh release create "$VERSION" --verify-tag --title "Release $VERSION" --generate-notes "${flags[@]}"
+
+  promote-latest:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Serialized, and a queued run may be cancelled safely: every run recomputes the highest
+    # release after its own release is published, so the last run to finish is always right.
+    # A cancelled promote shows that workflow run as "cancelled" in Actions even though its
+    # tag and release were published; that is expected and needs no action.
+    concurrency:
+      group: release-promote-latest
+      cancel-in-progress: false
+    steps:
+      - name: Mark the highest main release as Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Listing on its own line so an API error fails the step instead of looking like "no releases".
+          tags=$(gh release list --exclude-pre-releases --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')
+          top=$(grep -E '^v[0-9]{1,2}(\.[0-9]{1,2}){3}$' <<< "$tags" | sort -V | tail -n 1 || true)
+          if [ -z "$top" ]; then
+            echo "No main release to mark as Latest"
+            exit 0
+          fi
+          echo "Marking $top as Latest"
+          gh release edit "$top" --latest

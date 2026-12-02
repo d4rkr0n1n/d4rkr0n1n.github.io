@@ -52,7 +52,7 @@ next.config.mjs     # empty config; static export settings are injected in CI
   dependabot.yml    # weekly npm + github-actions updates
   workflows/
     nextjs.yml                      # deploy to GitHub Pages on push to main
-    build-check-on-dev.yml          # build check on push to dev
+    build-check-on-dev.yml          # typecheck + build on push to dev (Node 20, no deploy)
     release.yml                     # tag + GitHub release on push to dev (pre-release) / main
 ```
 
@@ -75,12 +75,16 @@ next.config.mjs     # empty config; static export settings are injected in CI
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
-- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`; manual runs are allowed only from those two branches. Versions are `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros. `dev` bumps REVISION (`v0.0.3.7` → `v0.0.3.8`) and is published as a pre-release; `main` bumps BUILD and resets REVISION (`v0.0.3.8` → `v0.0.4.0`) and becomes "Latest". Manual runs follow the branch they run on. A part that passes 99 resets to `0` and carries into the next; MAJOR never wraps, so the run fails after `v99.99.99.99`. With no tags, the first release is `v0.0.0.1` from `dev` or `v0.0.1.0` from `main`. Only tags with four 1–2 digit parts count, compared numerically with `sort -V`. Both branches share one tag sequence. There is no concurrency group (it would cancel queued runs): each run claims its version by pushing an annotated tag whose message names the branch and run ID. If the push is rejected because the tag already exists, the run refetches and retries (up to 10 times); any other push error fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version. `gh release create --verify-tag --generate-notes` publishes the release. The job needs only `contents: write`.
-- `build-check-on-dev.yml` is outdated: it uses Node 16 and `next export`, which was removed in recent Next.js versions. Expect it to fail until it's updated to match `nextjs.yml`.
+- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. It has two jobs, `build` and `promote-latest`, and both need only `contents: write`.
+  - **Versions:** `vMAJOR.MINOR.BUILD.REVISION`, each part 0–99 with no leading zeros. `dev` bumps REVISION (`v0.0.3.7` → `v0.0.3.8`); `main` bumps BUILD and resets REVISION (`v0.0.3.8` → `v0.0.4.0`). A part that passes 99 resets to `0` and carries into the next; MAJOR never wraps, so the run fails after `v99.99.99.99`. With no tags, the first release is `v0.0.0.1` from `dev` or `v0.0.1.0` from `main`. Both branches share one tag sequence, and only tags with four 1–2 digit parts count, compared numerically with `sort -V`.
+  - **Manual runs** are allowed only from the `dev` or `main` branch and follow that branch's rule. The job compares the full ref (`refs/heads/...`), so a tag with the same name doesn't pass.
+  - **Claiming a version:** the `build` job has no concurrency group, because GitHub would cancel queued runs. Each run pushes an annotated tag whose message names the branch and run ID. If the push fails, the run asks GitHub (`git ls-remote`) what the tag points to: another run's tag means retry with the next version (up to 10 times); its own tag means the push actually landed; no tag means a permission, ruleset or network error, and the run fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version.
+  - **Publishing:** `gh release create --verify-tag --generate-notes`. `dev` releases are pre-releases and never Latest. `main` releases are marked Latest when created, then `promote-latest` (main only) marks the highest-numbered `main` release as Latest, so out-of-order runs can't leave Latest on an older version. Only `promote-latest` has a concurrency group; a cancelled queued promote is redundant, but it shows that workflow run as "cancelled" in Actions.
+- `build-check-on-dev.yml` runs `npm ci`, `npm run typecheck` and `npm run build` on Node 20 for every push to `dev`. It deploys nothing and has its own concurrency group, so it never queues behind or cancels a `main` deploy in the `pages` group.
 
 ## Git
 
 - Default branch: `main`. Pushing to `main` deploys and creates a release.
-- `dev` is the integration branch (its build-check workflow is outdated, see above).
+- `dev` is the integration branch. Pushes to it run the build check and create a pre-release.
 - Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.
