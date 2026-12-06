@@ -33,7 +33,7 @@ There is no test suite. Before you call a change done, run `npm run typecheck` a
 ```
 app/
   layout.tsx        # metadata (metadataBase, Open Graph, Twitter/X), viewport, fonts, <html>/<body>
-  page.tsx          # the whole page: data arrays at top (RESUME_URL, stack, experiences, projects), then top banner, sticky header (desktop + mobile nav), hero with Terminal, sections #about, #work, toolbox (no id), #experience, #contact, footer, ContactModal
+  page.tsx          # the whole page: data arrays at top (RESUME_URL, BLOG_URL, stack, experiences, projects), then top banner, sticky header (desktop + mobile nav), hero with Terminal, sections #about, #work, toolbox (no id), #experience, #contact, footer, ContactModal
   globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .noise, .glow-text, .terminal-scroll), reduced-motion rule
   icon.svg          # favicon (Next.js file convention)
   og.png/route.tsx  # 1200×630 link-preview image built with next/og, statically exported as /og.png
