@@ -81,7 +81,7 @@ Order in `app/page.tsx`:
 9. `05 / OPEN CONNECTION` (`#contact`): CTA panel
 10. Footer with a live IST clock and a dim `// INSPIRED BY BERTRAM GILFOYLE` credit line (the only on-page reference)
 
-Project pages (`app/projects/*`) reuse the header logo and grid background, a `FDE PROJECT / CASE FILE` section label, a two-tone `font-sans` headline ending in `_`, tags, SOURCE (secondary) and LIVE DEPLOYMENT (primary) buttons, then the README rendered by `components/Markdown.tsx`: `##` headings get a phosphor `##` prefix and a top rule, lists use a phosphor `>` bullet, code blocks sit in a terminal-style window with the language in the title bar and `$` prompts in phosphor.
+Project pages (`app/projects/*`) reuse the header logo and grid background, a `FDE PROJECT / CASE FILE` section label, a two-tone `font-sans` headline ending in `_`, tags, SOURCE (secondary) and, when the project has one, LIVE DEPLOYMENT (primary) buttons, then the README rendered by `components/Markdown.tsx`: `##` headings get a phosphor `##` prefix and a top rule, lists use a phosphor `>` bullet, code blocks sit in a terminal-style window with the language in the title bar and `$` prompts in phosphor.
 
 New sections take the next number in the `NN / LABEL` convention via `.section-label`.
 
