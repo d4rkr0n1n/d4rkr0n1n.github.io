@@ -21,8 +21,8 @@ function resolve(url: string | undefined, base: { blob: string; raw: string }, k
 
 function components(base: { blob: string; raw: string }): Components {
   return {
-    h1: ({ children }) => <h2 className="mt-14 font-sans text-3xl font-bold tracking-[-.05em] text-cream sm:text-4xl">{children}</h2>,
-    h2: ({ children }) => <h2 className="mt-14 flex items-baseline gap-3 border-t border-line pt-8 font-sans text-2xl font-bold tracking-[-.05em] text-cream sm:text-3xl"><span className="font-mono text-sm text-phosphor" aria-hidden="true">##</span>{children}</h2>,
+    h1: ({ children }) => <h2 className="mt-14 font-sans text-3xl font-bold tracking-tighter text-cream sm:text-4xl">{children}</h2>,
+    h2: ({ children }) => <h2 className="mt-14 flex items-baseline gap-3 border-t border-line pt-8 font-sans text-2xl font-bold tracking-tighter text-cream sm:text-3xl"><span className="font-mono text-sm text-phosphor" aria-hidden="true">##</span>{children}</h2>,
     h3: ({ children }) => <h3 className="mt-10 font-sans text-xl font-bold tracking-[-.04em] text-cream">{children}</h3>,
     p: ({ children }) => <p className="my-5 text-[13px] leading-7 text-[#a7b7a9] sm:text-sm sm:leading-8">{children}</p>,
     strong: ({ children }) => <strong className="font-medium text-cream">{children}</strong>,

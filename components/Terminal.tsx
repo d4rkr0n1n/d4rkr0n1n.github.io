@@ -41,7 +41,7 @@ export function Terminal() {
         <span className="flex items-center gap-2 text-[10px] text-faded"><TerminalSquare size={12}/> ~/mridul/terminal</span>
         <span className="text-[9px] text-[#57665d]">zsh</span>
       </div>
-      <div ref={scrollRef} className="terminal-scroll h-[330px] overflow-y-auto p-5 font-mono text-[11px] leading-7 sm:text-xs" aria-label="Interactive terminal output" role="log" aria-live="polite">
+      <div ref={scrollRef} className="terminal-scroll h-82.5 overflow-y-auto p-5 font-mono text-[11px] leading-7 sm:text-xs" aria-label="Interactive terminal output" role="log" aria-live="polite">
         {history.map((entry, index) => <p key={index} className={entry.kind === "command" ? "text-phosphor" : entry.kind === "warning" ? "text-[#d3af73]" : "text-[#a1b3a6]"}>{entry.text}</p>)}
         <form onSubmit={submit} className="mt-1 flex items-center gap-2">
           <label htmlFor="cmd" className="shrink-0 text-phosphor">$</label>
