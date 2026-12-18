@@ -75,11 +75,13 @@ Order in `app/page.tsx`:
 3. Hero (`#top`): headline and CTAs (INSPECT MY WORK, LET'S TALK, DOWNLOAD RESUME) on the left, interactive `<Terminal/>` on the right
 4. Stats strip
 5. `01 / WHO AM I` (`#about`)
-6. `02 / SELECTED SYSTEMS` (`#work`): project cards
+6. `02 / SELECTED SYSTEMS` (`#work`): three representative cards, then a `PROJECTS` sub-block (`SHIPPED IN PUBLIC_`, `h3`) with two cards for real repos (codebase cleanup audit, Spring Boot hello world). These cards swap the `Check` note for a link row: internal links in `text-phosphor` with `ArrowRight`, external links `text-faded` with `ArrowUpRight`
 7. `03 / THE TOOLBOX`: stack chips
 8. `04 / CHANGELOG` (`#experience`): timeline
 9. `05 / OPEN CONNECTION` (`#contact`): CTA panel
 10. Footer with a live IST clock and a dim `// INSPIRED BY BERTRAM GILFOYLE` credit line (the only on-page reference)
+
+Project pages (`app/projects/*`) reuse the header logo and grid background, a `FDE PROJECT / CASE FILE` section label, a two-tone `font-sans` headline ending in `_`, tags, SOURCE (secondary) and LIVE DEPLOYMENT (primary) buttons, then the README rendered by `components/Markdown.tsx`: `##` headings get a phosphor `##` prefix and a top rule, lists use a phosphor `>` bullet, code blocks sit in a terminal-style window with the language in the title bar and `$` prompts in phosphor.
 
 New sections take the next number in the `NN / LABEL` convention via `.section-label`.
 
