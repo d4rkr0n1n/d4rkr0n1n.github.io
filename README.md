@@ -13,6 +13,7 @@ A dark, terminal-forward, dry-humored personal portfolio.
 - Next.js 16 App Router + React 19 + TypeScript (strict)
 - Tailwind CSS 4 (via `@tailwindcss/postcss`, JS config loaded with `@config`)
 - Lucide React icons
+- `react-markdown` + `remark-gfm` for project pages rendered from a GitHub README at build time
 - Google Fonts via `next/font` (DM Mono + Space Grotesk)
 - ES modules throughout (`"type": "module"` in `package.json`)
 
@@ -41,12 +42,16 @@ Because the site is a static export, avoid server-only features such as API rout
 - Resume download (`public/resume/Mridul_Roy_Resume.pdf`) from the header, mobile menu, hero and the terminal `resume` command
 - **Initiate Contact** popup with Email, LinkedIn, Telegram, All Discussions and Ask a Question links
 - Favicon (`app/icon.svg`) and a generated 1200×630 link-preview image (`/og.png`) with Open Graph and Twitter/X tags
+- Projects block in the work section with cards for the [codebase cleanup audit](https://github.com/d4rkr0n1n/Orchids/pull/1), Spring Boot hello world and the next-form contact form (`fdeProjects` in `app/page.tsx`)
+- FDE project pages (`/projects/spring-boot-hello-world`, `/projects/next-form`) that render the [spring-boot-hello-world](https://github.com/d4rkr0n1n/spring-boot-hello-world) and [next-form](https://github.com/d4rkr0n1n/next-form) READMEs at build time, linked from their cards in the work section's Projects block and the terminal `projects` command
 - Live IST clock in the footer and copy-email button in the contact section
 
 ## Personalization
 
 - `app/page.tsx`: hero text, experience, sample work, skills, links and contact section.
 - `components/Terminal.tsx`: terminal commands and replies.
+- `app/projects/spring-boot-hello-world/page.tsx`, `app/projects/next-form/page.tsx`: FDE project pages; set `REPO`, `BRANCH`, summary and tags at the top. The content comes from each repo's README on every build. To add one, copy a page folder and add a card to `fdeProjects`.
+- `components/Markdown.tsx`: Markdown styling for project pages.
 - `components/ContactModal.tsx`: contact channels in the Initiate Contact popup.
 - `public/resume/Mridul_Roy_Resume.pdf`: the downloadable resume. Replace the file and keep the name, or update `RESUME_URL` in `app/page.tsx` and the path in `Terminal.tsx`.
 - `app/layout.tsx`: metadata, Open Graph and Twitter/X tags, fonts.

@@ -18,6 +18,7 @@ Single-page, dark, terminal-themed portfolio for Mridul Roy. Next.js 16 App Rout
 ### Critical rules
 - Verify every change with `npm run typecheck` and `npm run build`. There is no test suite.
 - The site is a static export: no API routes, server actions, dynamic SSR or `next/image` optimisation.
+- Project pages in `app/projects/` fetch a GitHub README at build time and render it with `components/Markdown.tsx`; the build needs network access to raw.githubusercontent.com.
 - The project uses ES modules (`"type": "module"`). Config files must use `import`/`export`.
 - Use the colour tokens in `tailwind.config.ts`. They replace Tailwind's default palette.
 - Never invent clients, metrics, case studies or repo links.

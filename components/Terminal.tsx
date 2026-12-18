@@ -16,7 +16,7 @@ const commands: Record<string, string[]> = {
   about: ["Forward Deployed Engineer. I translate complex requirements into systems that actually run.", "Former DevSecOps Engineer @ SBI · DevOps Engineer @ TCS"],
   skills: ["AWS · Azure · GCP · Terraform · Docker · Jenkins · GitHub Actions", "Vault · SonarQube · Kafka · Redis · Ollama · Langfuse"],
   experience: ["SBI (2024–2026): DevSecOps & secure platform delivery", "TCS (2021–2024): Cloud migrations, pipelines, infrastructure"],
-  projects: ["01 / Secure delivery pipelines", "02 / Cloud-native modernization", "03 / Local LLM lab"],
+  projects: ["01 / Secure delivery pipelines", "02 / Cloud-native modernization", "03 / Local LLM lab", "Projects:", "01 / Codebase cleanup audit → github.com/d4rkr0n1n/Orchids/pull/1", "02 / Spring Boot hello world → /projects/spring-boot-hello-world", "03 / Next.js contact form → n8n webhook → /projects/next-form"],
   contact: ["Email: midlry.mr@gmail.com", "LinkedIn: linkedin.com/in/d4rkr0n1n", "Telegram: t.me/d4rkr0n1n", "GitHub: github.com/d4rkr0n1n", "Discussions: github.com/d4rkr0n1n/d4rkr0n1n.github.io/discussions", "Ask: github.com/d4rkr0n1n/d4rkr0n1n.github.io/discussions/new?category=q-a"],
   resume: ["Fetching /resume/Mridul_Roy_Resume.pdf ... download started."],
   sudo: ["Access denied. Being confident is not the same as having permission."],
@@ -41,7 +41,7 @@ export function Terminal() {
         <span className="flex items-center gap-2 text-[10px] text-faded"><TerminalSquare size={12}/> ~/mridul/terminal</span>
         <span className="text-[9px] text-[#57665d]">zsh</span>
       </div>
-      <div ref={scrollRef} className="terminal-scroll h-[330px] overflow-y-auto p-5 font-mono text-[11px] leading-7 sm:text-xs" aria-label="Interactive terminal output" role="log" aria-live="polite">
+      <div ref={scrollRef} className="terminal-scroll h-82.5 overflow-y-auto p-5 font-mono text-[11px] leading-7 sm:text-xs" aria-label="Interactive terminal output" role="log" aria-live="polite">
         {history.map((entry, index) => <p key={index} className={entry.kind === "command" ? "text-phosphor" : entry.kind === "warning" ? "text-[#d3af73]" : "text-[#a1b3a6]"}>{entry.text}</p>)}
         <form onSubmit={submit} className="mt-1 flex items-center gap-2">
           <label htmlFor="cmd" className="shrink-0 text-phosphor">$</label>
