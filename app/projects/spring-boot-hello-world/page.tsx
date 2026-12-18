@@ -14,7 +14,7 @@ const REPO = "d4rkr0n1n/spring-boot-hello-world";
 const BRANCH = "main";
 const README_URL = `https://raw.githubusercontent.com/${REPO}/refs/heads/${BRANCH}/README.md`;
 const REPO_URL = `https://github.com/${REPO}`;
-const LIVE_URL = "https://spring-boot-hello-world-main-k2cm.onrender.com";
+const LIVE_URL = "https://spring-boot-hello-world-main-k2cm.onrender.com/hello";
 const summary = "A minimal Spring Boot service taken all the way to production: containerised, signed, published to GHCR, deployed to Render, with automated releases and versioning.";
 const tags = ["SPRING BOOT", "JAVA", "MAVEN", "DOCKER", "GHCR", "COSIGN", "GITHUB ACTIONS", "RENDER"];
 
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 async function getReadme() {
-  const res = await fetch(README_URL, { cache: "force-cache" });
+  const res = await fetch(README_URL, { cache: "no-store" });
   if (!res.ok) throw new Error(`Failed to fetch ${README_URL}: ${res.status}`);
   // The page header already shows the title, so drop the README's own H1.
   return (await res.text()).replace(/^\s*#\s+.*\n/, "");

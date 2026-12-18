@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 async function getReadme() {
-  const res = await fetch(README_URL, { cache: "force-cache" });
+  const res = await fetch(README_URL, { cache: "no-store" });
   if (!res.ok) throw new Error(`Failed to fetch ${README_URL}: ${res.status}`);
   // The page header already shows the title, so drop the README's own H1.
   return (await res.text()).replace(/^\s*#\s+.*\n/, "");
