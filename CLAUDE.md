@@ -10,6 +10,7 @@ Personal portfolio for Mridul Roy (`d4rkr0n1n.github.io`): a single-page, dark, 
 
 - Next.js 16 (App Router), React 19, TypeScript 7 (strict)
 - Tailwind CSS 4 via `@tailwindcss/postcss`, using a legacy JS config loaded with `@config "../tailwind.config.ts"` in `app/globals.css`
+- `react-markdown` + `remark-gfm` render GitHub READMEs on project pages
 - `lucide-react` icons, `next/font/google` (DM Mono and Space Grotesk)
 - Path alias: `@/*` → repo root
 - ES modules: `package.json` has `"type": "module"`, so config files (`postcss.config.js`, `tailwind.config.ts`, `next.config.mjs`) must use `import`/`export`. After changing module format, delete `.next/` before restarting `next dev`.
@@ -37,9 +38,11 @@ app/
   globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .noise, .glow-text, .terminal-scroll), reduced-motion rule
   icon.svg          # favicon (Next.js file convention)
   og.png/route.tsx  # 1200×630 link-preview image built with next/og, statically exported as /og.png
+  projects/spring-boot-hello-world/page.tsx  # FDE project page: server component (force-static) that fetches the repo README at build time and renders it with <Markdown>; own sticky header linking back to /#work
 components/
   Terminal.tsx      # interactive terminal; commands live in the `commands` map (help, about, skills, experience, projects, contact, resume, sudo, clear)
   ContactModal.tsx  # "Initiate Contact" dialog (role="dialog", focus trap, Escape to close); channels in the `channels` array
+  Markdown.tsx      # react-markdown + remark-gfm renderer in the site styling (same strategy as the blog repo); resolves relative links/images against the source repo; drop-in for any README-backed project page
   BrandIcons.tsx    # inline SVG `Github` / `Linkedin` icons (lucide-react v1 dropped brand logos; don't import them from lucide)
 public/
   resume/Mridul_Roy_Resume.pdf  # downloadable resume; linked via `RESUME_URL` in page.tsx and the terminal `resume` command
@@ -66,6 +69,7 @@ next.config.mjs     # empty config; static export settings are injected in CI
 - **Content integrity:** never invent clients, metrics, case studies or repo links. Project cards describe representative experience (see README).
 - Don't use show-specific assets or quotes. The theme is "inspired by", not an imitation.
 - Keep accessibility intact: `aria-label`s, `aria-expanded` on toggles, `role="log"` on the terminal, and the reduced-motion rule in `globals.css`.
+- Project pages under `app/projects/` are server components that fetch a GitHub README at build time. A failed fetch fails the build on purpose (no empty page ships). Don't add `"use client"` to them. The `#work` section and the terminal `projects` command link to them.
 - External links use `target="_blank" rel="noopener noreferrer"`.
 - Contact details (email, LinkedIn, Telegram: `d4rkr0n1n`, GitHub Discussions + new Q&A question links) appear in `page.tsx`, `Terminal.tsx` and `ContactModal.tsx`. Keep all three in sync.
 - **Docs:** after changing features, styling, config or workflows, run the `sync-docs` skill so README.md, AGENTS.md, CLAUDE.md and DESIGN.md stay accurate. Never edit the `nextjs-agent-rules` block in AGENTS.md.
