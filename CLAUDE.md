@@ -34,7 +34,7 @@ There is no test suite. Before you call a change done, run `npm run typecheck` a
 ```
 app/
   layout.tsx        # metadata (metadataBase, Open Graph, Twitter/X), viewport, fonts, <html>/<body>
-  page.tsx          # the whole page: data arrays at top (RESUME_URL, BLOG_URL, stack, experiences, projects), then top banner, sticky header (desktop + mobile nav), hero with Terminal, sections #about, #work, toolbox (no id), #experience, #contact, footer, ContactModal
+  page.tsx          # the whole page: data arrays at top (RESUME_URL, BLOG_URL, stack, experiences, projects, fdeProjects), then top banner, sticky header (desktop + mobile nav), hero with Terminal, sections #about, #work, toolbox (no id), #experience, #contact, footer, ContactModal
   globals.css       # Tailwind import, base styles, utility classes (.section-label, .tag, .shell-card, .grid-bg, .noise, .glow-text, .terminal-scroll), reduced-motion rule
   icon.svg          # favicon (Next.js file convention)
   og.png/route.tsx  # 1200×630 link-preview image built with next/og, statically exported as /og.png
@@ -63,13 +63,13 @@ next.config.mjs     # empty config; static export settings are injected in CI
 ## Conventions
 
 - `app/page.tsx` is a client component (`"use client"`) with dense, mostly single-line JSX. Match the existing style instead of reformatting the whole file, and keep diffs focused.
-- To edit content, change the data arrays at the top of `page.tsx` (`stack`, `experiences`, `projects`) or the `commands` map in `Terminal.tsx`. Keep the terminal output consistent with the page content.
+- To edit content, change the data arrays at the top of `page.tsx` (`stack`, `experiences`, `projects` for the representative cards, `fdeProjects` for the real-repo cards with their `links`) or the `commands` map in `Terminal.tsx`. Keep the terminal output consistent with the page content.
 - **Colours:** `theme.colors` in `tailwind.config.ts` replaces Tailwind's default palette, so default colour utilities such as `text-gray-500` may not exist. Use the tokens or the arbitrary hex values listed in DESIGN.md.
 - New sections follow the `NN / LABEL` numbering, the container `mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12` and `py-28` rhythm.
 - **Content integrity:** never invent clients, metrics, case studies or repo links. Project cards describe representative experience (see README).
 - Don't use show-specific assets or quotes. The theme is "inspired by", not an imitation.
 - Keep accessibility intact: `aria-label`s, `aria-expanded` on toggles, `role="log"` on the terminal, and the reduced-motion rule in `globals.css`.
-- Project pages under `app/projects/` are server components that fetch a GitHub README at build time. A failed fetch fails the build on purpose (no empty page ships). Don't add `"use client"` to them. The `#work` section and the terminal `projects` command link to them.
+- Project pages under `app/projects/` are server components that fetch a GitHub README at build time. A failed fetch fails the build on purpose (no empty page ships). Don't add `"use client"` to them. The `fdeProjects` cards in `#work` and the terminal `projects` command link to them.
 - External links use `target="_blank" rel="noopener noreferrer"`.
 - Contact details (email, LinkedIn, Telegram: `d4rkr0n1n`, GitHub Discussions + new Q&A question links) appear in `page.tsx`, `Terminal.tsx` and `ContactModal.tsx`. Keep all three in sync.
 - **Docs:** after changing features, styling, config or workflows, run the `sync-docs` skill so README.md, AGENTS.md, CLAUDE.md and DESIGN.md stay accurate. Never edit the `nextjs-agent-rules` block in AGENTS.md.

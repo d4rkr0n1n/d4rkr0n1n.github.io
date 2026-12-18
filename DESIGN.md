@@ -75,7 +75,7 @@ Order in `app/page.tsx`:
 3. Hero (`#top`): headline and CTAs (INSPECT MY WORK, LET'S TALK, DOWNLOAD RESUME) on the left, interactive `<Terminal/>` on the right
 4. Stats strip
 5. `01 / WHO AM I` (`#about`)
-6. `02 / SELECTED SYSTEMS` (`#work`): project cards, then muted `ChevronRight` text links to the codebase cleanup audit and the FDE project page
+6. `02 / SELECTED SYSTEMS` (`#work`): three representative cards, then a `PROJECTS` sub-block (`SHIPPED IN PUBLIC_`, `h3`) with two cards for real repos (codebase cleanup audit, Spring Boot hello world). These cards swap the `Check` note for a link row: internal links in `text-phosphor` with `ArrowRight`, external links `text-faded` with `ArrowUpRight`
 7. `03 / THE TOOLBOX`: stack chips
 8. `04 / CHANGELOG` (`#experience`): timeline
 9. `05 / OPEN CONNECTION` (`#contact`): CTA panel

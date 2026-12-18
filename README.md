@@ -42,7 +42,8 @@ Because the site is a static export, avoid server-only features such as API rout
 - Resume download (`public/resume/Mridul_Roy_Resume.pdf`) from the header, mobile menu, hero and the terminal `resume` command
 - **Initiate Contact** popup with Email, LinkedIn, Telegram, All Discussions and Ask a Question links
 - Favicon (`app/icon.svg`) and a generated 1200×630 link-preview image (`/og.png`) with Open Graph and Twitter/X tags
-- FDE project page (`/projects/spring-boot-hello-world`) that renders the [spring-boot-hello-world](https://github.com/d4rkr0n1n/spring-boot-hello-world) README at build time, linked from the work section and the terminal `projects` command
+- Projects block in the work section with cards for the [codebase cleanup audit](https://github.com/d4rkr0n1n/Orchids/pull/1) and Spring Boot hello world (`fdeProjects` in `app/page.tsx`)
+- FDE project page (`/projects/spring-boot-hello-world`) that renders the [spring-boot-hello-world](https://github.com/d4rkr0n1n/spring-boot-hello-world) README at build time, linked from its card in the work section's Projects block and the terminal `projects` command
 - Live IST clock in the footer and copy-email button in the contact section
 
 ## Personalization
