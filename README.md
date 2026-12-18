@@ -42,15 +42,15 @@ Because the site is a static export, avoid server-only features such as API rout
 - Resume download (`public/resume/Mridul_Roy_Resume.pdf`) from the header, mobile menu, hero and the terminal `resume` command
 - **Initiate Contact** popup with Email, LinkedIn, Telegram, All Discussions and Ask a Question links
 - Favicon (`app/icon.svg`) and a generated 1200×630 link-preview image (`/og.png`) with Open Graph and Twitter/X tags
-- Projects block in the work section with cards for the [codebase cleanup audit](https://github.com/d4rkr0n1n/Orchids/pull/1) and Spring Boot hello world (`fdeProjects` in `app/page.tsx`)
-- FDE project page (`/projects/spring-boot-hello-world`) that renders the [spring-boot-hello-world](https://github.com/d4rkr0n1n/spring-boot-hello-world) README at build time, linked from its card in the work section's Projects block and the terminal `projects` command
+- Projects block in the work section with cards for the [codebase cleanup audit](https://github.com/d4rkr0n1n/Orchids/pull/1), Spring Boot hello world and the next-form contact form (`fdeProjects` in `app/page.tsx`)
+- FDE project pages (`/projects/spring-boot-hello-world`, `/projects/next-form`) that render the [spring-boot-hello-world](https://github.com/d4rkr0n1n/spring-boot-hello-world) and [next-form](https://github.com/d4rkr0n1n/next-form) READMEs at build time, linked from their cards in the work section's Projects block and the terminal `projects` command
 - Live IST clock in the footer and copy-email button in the contact section
 
 ## Personalization
 
 - `app/page.tsx`: hero text, experience, sample work, skills, links and contact section.
 - `components/Terminal.tsx`: terminal commands and replies.
-- `app/projects/spring-boot-hello-world/page.tsx`: FDE project page; set `REPO`, `BRANCH`, summary and tags at the top. The content comes from that repo's README on each build.
+- `app/projects/spring-boot-hello-world/page.tsx`, `app/projects/next-form/page.tsx`: FDE project pages; set `REPO`, `BRANCH`, summary and tags at the top. The content comes from each repo's README on every build. To add one, copy a page folder and add a card to `fdeProjects`.
 - `components/Markdown.tsx`: Markdown styling for project pages.
 - `components/ContactModal.tsx`: contact channels in the Initiate Contact popup.
 - `public/resume/Mridul_Roy_Resume.pdf`: the downloadable resume. Replace the file and keep the name, or update `RESUME_URL` in `app/page.tsx` and the path in `Terminal.tsx`.
