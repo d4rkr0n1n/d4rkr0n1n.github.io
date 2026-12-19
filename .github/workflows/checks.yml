@@ -63,7 +63,10 @@ jobs:
               | ($all | map(.total) | add) as $total
               | (if $total == 0 then 100 else ($all | map(.covered) | add) * 10000 / $total | floor / 100 end) as $overall
               | "| \($name) | \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% | \($overall)% |")
-          ' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+          ' coverage/coverage-summary.json > "$RUNNER_TEMP/summary.md"
+          # Only reached if jq worked, so a broken table never replaces the pull request comment.
+          mv "$RUNNER_TEMP/summary.md" coverage/summary.md
+          cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report
         if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
         continue-on-error: true
@@ -74,3 +77,33 @@ jobs:
           retention-days: 14
       - name: Build with Next.js
         run: npm run build
+
+  # Puts the coverage table on the pull request as one comment, updated on every push. It is a
+  # separate job so the code under test never runs with write access. Pull requests from forks
+  # get a read-only token, so they are skipped. It also runs when coverage is under the limit.
+  coverage-comment:
+    needs: check
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      # There is no report if a test failed; the old comment then stays, and names its commit.
+      - name: Download coverage report
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-report
+          path: coverage
+      - name: Comment on the pull request
+        if: ${{ hashFiles('coverage/summary.md') != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\nMeasured at %s. [Full report](%s)\n' "$COMMIT" "$RUN_URL" >> coverage/summary.md
+          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body-file coverage/summary.md

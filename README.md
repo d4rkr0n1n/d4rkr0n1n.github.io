@@ -36,7 +36,7 @@ If the dev server reports a module-format error after config changes, stop it, d
 
 ## Deploy
 
-Pull requests to `main` run lint, typecheck, tests and a build through [`.github/workflows/checks.yml`](.github/workflows/checks.yml). The same checks run again on `main`, and a failure blocks the deploy and the release. Each run shows a coverage table on its summary page and has the full report as a `coverage-report` download.
+Pull requests to `main` run lint, typecheck, tests and a build through [`.github/workflows/checks.yml`](.github/workflows/checks.yml). The same checks run again on `main`, and a failure blocks the deploy and the release. Each run shows a coverage table on its summary page and has the full report as a `coverage-report` download. Pull requests also get the table as a comment.
 
 Every push to `main` builds and deploys the site to **GitHub Pages** through [`.github/workflows/nextjs.yml`](.github/workflows/nextjs.yml). `actions/configure-pages` injects the static-export settings at build time and the `out/` folder is published.
 
