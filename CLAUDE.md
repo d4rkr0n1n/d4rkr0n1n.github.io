@@ -32,7 +32,7 @@ Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm run
 
 - **Lint:** Oxlint, configured in `.oxlintrc.json`. ESLint isn't used because its TypeScript plugin doesn't support TypeScript 7. If a rule is wrong for deliberate code, disable it on that line with a reason (`// oxlint-disable-next-line rule -- why`).
 - **Tests:** Vitest with jsdom and Testing Library, in `tests/`. They use a fake `fetch`, so they need no network. They need Node 22.22.2+, 24.15+ or 26+.
-- **Coverage:** `@vitest/coverage-v8`, measured over `app/` and `components/`, including files no test loads. Statements, branches, functions and lines must each stay at 90% or more overall (`thresholds` in `vitest.config.ts`); below that `npm run test:coverage` fails, which blocks the pull request checks, the deploy and the release. Plain `npm test` does not check coverage. Keep its version in step with `vitest`.
+- **Coverage:** `@vitest/coverage-v8`, measured over `app/` and `components/`, including files no test loads. Statements, branches, functions and lines must each stay at 90% or more overall (`thresholds` in `vitest.config.ts`); below that `npm run test:coverage` fails, which blocks the pull request checks, the deploy and the release. Plain `npm test` does not check coverage. In CI, `checks.yml` puts the coverage table on the run's summary page and attaches the HTML report as the `coverage-report` artifact (kept 14 days), even when coverage is under the limit; a problem in those two steps does not fail the checks. `actions/upload-code-coverage` is not used because GitHub Code Quality is not available to personal repositories. Keep its version in step with `vitest`.
 
 ## Layout
 
@@ -71,7 +71,7 @@ vitest.config.ts    # jsdom environment, `@` alias, test setup file, coverage se
 .oxlintrc.json      # Oxlint plugins; correctness rules are errors
 next.config.mjs     # empty config; static export settings are injected in CI
 .github/
-  dependabot.yml    # daily npm + github-actions updates
+  dependabot.yml    # daily npm + github-actions updates; vitest and @vitest/* are grouped
   workflows/
     nextjs.yml                      # deploy to GitHub Pages on push to main
     checks.yml                      # lint, typecheck, test, build on PRs to main; also called by the two below (Node 24)
