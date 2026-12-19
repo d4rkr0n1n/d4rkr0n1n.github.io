@@ -1,10 +1,12 @@
 import { existsSync, readdirSync } from "node:fs";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import Home from "@/app/page";
 
 const pages = readdirSync("app/projects").filter((name) => existsSync(`app/projects/${name}/page.tsx`)).map((name) => `/projects/${name}`).sort();
+
+afterEach(() => { vi.useRealTimers(); });
 
 test("the project cards link to every project page, and to no missing page", () => {
   const { container } = render(<Home />);
@@ -39,4 +41,46 @@ test("Initiate Contact opens the dialog", async () => {
   expect(screen.queryByRole("dialog")).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: /INITIATE CONTACT/ }));
   expect(screen.getByRole("dialog")).toBeTruthy();
+});
+
+test("the phone menu opens, and closes after choosing any link", async () => {
+  render(<Home />);
+  const toggle = screen.getByRole("button", { name: "Toggle menu" });
+  const menu = () => screen.queryByRole("navigation", { name: "Mobile navigation" });
+  expect(menu()).toBeNull();
+  await userEvent.click(toggle);
+  const count = menu()!.querySelectorAll("a").length;
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    if (!menu()) await userEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const link = menu()!.querySelectorAll("a")[i];
+    link.addEventListener("click", (e) => e.preventDefault()); // jsdom can't navigate
+    await userEvent.click(link);
+    expect(menu(), link.outerHTML).toBeNull();
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  }
+});
+
+test("COPY EMAIL copies the address shown in the email link, then resets", async () => {
+  vi.useFakeTimers();
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  render(<Home />);
+  const address = screen.getByRole("link", { name: /SEND AN EMAIL/ }).getAttribute("href")!.replace("mailto:", "");
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "COPY EMAIL" })); });
+  expect(writeText).toHaveBeenCalledWith(address);
+  expect(screen.getByRole("button", { name: "COPIED TO CLIPBOARD" })).toBeTruthy();
+  act(() => { vi.advanceTimersByTime(2000); });
+  expect(screen.getByRole("button", { name: "COPY EMAIL" })).toBeTruthy();
+});
+
+test("COPY EMAIL opens the mail app when the clipboard is blocked", async () => {
+  const location = { href: "" };
+  vi.stubGlobal("navigator", { clipboard: { writeText: async () => { throw new Error("blocked"); } } });
+  vi.stubGlobal("location", location);
+  render(<Home />);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "COPY EMAIL" })); });
+  expect(location.href).toBe(screen.getByRole("link", { name: /SEND AN EMAIL/ }).getAttribute("href"));
+  expect(screen.queryByRole("button", { name: "COPIED TO CLIPBOARD" })).toBeNull();
 });

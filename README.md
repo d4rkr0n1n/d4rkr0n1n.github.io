@@ -26,6 +26,7 @@ npm run dev        # http://localhost:3000
 npm run lint       # Oxlint
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest, no network needed
+npm run test:coverage  # tests plus a coverage report in coverage/; fails below 90%
 npm run build      # production build
 ```
 

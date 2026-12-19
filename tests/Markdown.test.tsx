@@ -30,3 +30,31 @@ test("code blocks show their language and keep every line", () => {
   expect(screen.getByText("bash")).toBeTruthy();
   expect(container.querySelector("pre")!.textContent).toBe("$ npm ci\nnpm test");
 });
+
+test("the page keeps a single h1: README headings start at h2", () => {
+  show("# One\n\n## Two\n\n### Three");
+  expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+  expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["One", "##Two"]);
+  expect(screen.getByRole("heading", { level: 3 }).textContent).toBe("Three");
+});
+
+test("lists, emphasis, inline code, quotes and rules keep their meaning", () => {
+  const { container } = show("- a\n- b\n\n1. first\n\n**bold** and `npm ci`\n\n> quoted\n\n---");
+  expect(container.querySelectorAll("ul > li")).toHaveLength(2);
+  expect(container.querySelector("ol > li")!.textContent).toBe("first");
+  expect(container.querySelector("strong")!.textContent).toBe("bold");
+  expect(container.querySelector("p > code")!.textContent).toBe("npm ci");
+  expect(container.querySelector("blockquote")!.textContent!.trim()).toBe("quoted");
+  expect(screen.getByRole("separator")).toBeTruthy();
+});
+
+test("GitHub tables render with header and body cells", () => {
+  show("| Name | Value |\n|---|---|\n| PORT | 8080 |");
+  expect(screen.getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Name", "Value"]);
+  expect(screen.getAllByRole("cell").map((c) => c.textContent)).toEqual(["PORT", "8080"]);
+});
+
+test("a code block without a language is labelled as text", () => {
+  show("```\nplain\n```");
+  expect(screen.getByText("text")).toBeTruthy();
+});

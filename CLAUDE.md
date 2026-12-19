@@ -24,13 +24,15 @@ npm run build      # production build
 npm run lint       # Oxlint; warnings fail too
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest, one run (npm run test:watch reruns on edit)
+npm run test:coverage  # tests plus coverage: table in the terminal, HTML in coverage/index.html
 npm run start      # serve the production build locally (Pages serves the static ./out instead)
 ```
 
-Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. CI runs the same four.
+Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build`. CI runs the same four.
 
 - **Lint:** Oxlint, configured in `.oxlintrc.json`. ESLint isn't used because its TypeScript plugin doesn't support TypeScript 7. If a rule is wrong for deliberate code, disable it on that line with a reason (`// oxlint-disable-next-line rule -- why`).
 - **Tests:** Vitest with jsdom and Testing Library, in `tests/`. They use a fake `fetch`, so they need no network. They need Node 22.22.2+, 24.15+ or 26+.
+- **Coverage:** `@vitest/coverage-v8`, measured over `app/` and `components/`, including files no test loads. Statements, branches, functions and lines must each stay at 90% or more overall (`thresholds` in `vitest.config.ts`); below that `npm run test:coverage` fails, which blocks the pull request checks, the deploy and the release. Plain `npm test` does not check coverage. Keep its version in step with `vitest`.
 
 ## Layout
 
@@ -55,15 +57,17 @@ tests/
   setup.ts                # cleanup after each test, scrollTo stub for jsdom
   Terminal.test.tsx       # terminal commands
   ContactModal.test.tsx   # closing, focus trap, scroll lock
-  Markdown.test.tsx       # link and image resolution, code blocks
-  home.test.tsx           # cards and terminal match app/projects/, safe external links
+  Markdown.test.tsx       # link and image resolution, headings, lists, tables, code blocks
+  home.test.tsx           # cards and terminal match app/projects/, safe external links, phone menu, copy email
+  layout.test.tsx         # language, fonts, link-preview image exists
+  og-image.test.tsx       # link-preview image size and text (next/og is mocked)
   project-pages.test.tsx  # every project page: README render, failed fetch, link preview metadata
 docs/
   screenshot-hero.png  # screenshot used in README.md
 .claude/skills/
   sync-docs/        # skill that keeps README.md, AGENTS.md, CLAUDE.md and DESIGN.md in sync with the code
 tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, glow shadow, keyframes (blink, rise, scan)
-vitest.config.ts    # jsdom environment, `@` alias, test setup file
+vitest.config.ts    # jsdom environment, `@` alias, test setup file, coverage settings
 .oxlintrc.json      # Oxlint plugins; correctness rules are errors
 next.config.mjs     # empty config; static export settings are injected in CI
 .github/
@@ -104,5 +108,5 @@ next.config.mjs     # empty config; static export settings are injected in CI
 ## Git
 
 - Default branch: `main`. Work on a branch and open a pull request to `main`. Merging runs the checks, deploys and creates a release.
-- Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
+- Generated files (`.next/`, `out/`, `coverage/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.

@@ -43,7 +43,7 @@ jobs:
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
-      - name: Test
-        run: npm test
+      - name: Test with coverage
+        run: npm run test:coverage
       - name: Build with Next.js
         run: npm run build
