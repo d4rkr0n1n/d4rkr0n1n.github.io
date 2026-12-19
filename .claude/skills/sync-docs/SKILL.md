@@ -61,7 +61,7 @@ Read the changed files. Also re-check these, since they drive most doc content:
 
 ### AGENTS.md (for other AI agents)
 - **Never edit or remove the `<!-- BEGIN:nextjs-agent-rules -->` … `<!-- END:nextjs-agent-rules -->` block.** `next dev` manages it and will re-create it.
-- Below that block, keep a short project section that points to `CLAUDE.md` and `DESIGN.md` and restates the critical rules: verify with `npm run typecheck` and `npm run build`, static export only, no invented content, follow DESIGN.md. Don't copy CLAUDE.md wholesale.
+- Below that block, keep a short project section that points to `CLAUDE.md` and `DESIGN.md` and restates the critical rules: verify with `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`, static export only, no invented content, follow DESIGN.md. Don't copy CLAUDE.md wholesale.
 
 ## 4. Verify
 

@@ -15,6 +15,7 @@ A dark, terminal-forward, dry-humored personal portfolio.
 - Lucide React icons
 - `react-markdown` + `remark-gfm` for project pages rendered from a GitHub README at build time
 - Google Fonts via `next/font` (DM Mono + Space Grotesk)
+- Oxlint for linting, Vitest + Testing Library for tests
 - ES modules throughout (`"type": "module"` in `package.json`)
 
 ## Run locally
@@ -22,17 +23,23 @@ A dark, terminal-forward, dry-humored personal portfolio.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+npm run lint       # Oxlint
 npm run typecheck  # tsc --noEmit
+npm test           # Vitest, no network needed
 npm run build      # production build
 ```
+
+The tests need Node.js 22.22.2+, 24.15+ or 26+. CI uses Node 24.
 
 If the dev server reports a module-format error after config changes, stop it, delete `.next/` and restart.
 
 ## Deploy
 
+Pull requests to `main` run lint, typecheck, tests and a build through [`.github/workflows/checks.yml`](.github/workflows/checks.yml). The same checks run again on `main`, and a failure blocks the deploy and the release.
+
 Every push to `main` builds and deploys the site to **GitHub Pages** through [`.github/workflows/nextjs.yml`](.github/workflows/nextjs.yml). `actions/configure-pages` injects the static-export settings at build time and the `out/` folder is published.
 
-Pushes to `dev` and `main` also create a tagged GitHub release through [`.github/workflows/release.yml`](.github/workflows/release.yml), versioned `vMAJOR.MINOR.BUILD.REVISION` with each part 0–99 and no leading zeros. `dev` pushes bump REVISION and publish a pre-release (`v0.0.3.7` → `v0.0.3.8`); `main` pushes bump BUILD, reset REVISION and publish the latest release (`v0.0.3.8` → `v0.0.4.0`).
+Pushes to `main` also create a tagged GitHub release through [`.github/workflows/release.yml`](.github/workflows/release.yml), versioned `vMAJOR.MINOR.PATCH` with each part 0–99 and no leading zeros. Every push bumps PATCH (`v0.0.6` → `v0.0.7`), and a part that passes 99 resets to 0 and carries into the next. Releases up to `v0.0.5.0` used four parts.
 
 Because the site is a static export, avoid server-only features such as API routes, server actions, dynamic SSR and `next/image` optimisation.
 

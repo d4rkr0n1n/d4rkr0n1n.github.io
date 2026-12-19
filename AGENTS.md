@@ -16,7 +16,7 @@ Single-page, dark, terminal-themed portfolio for Mridul Roy. Next.js 16 App Rout
 - **Design system:** [DESIGN.md](./DESIGN.md). Read it before any UI change.
 
 ### Critical rules
-- Verify every change with `npm run typecheck` and `npm run build`. There is no test suite.
+- Verify every change with `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 - The site is a static export: no API routes, server actions, dynamic SSR or `next/image` optimisation.
 - Project pages in `app/projects/` fetch a GitHub README at build time and render it with `components/Markdown.tsx`; the build needs network access to raw.githubusercontent.com.
 - The project uses ES modules (`"type": "module"`). Config files must use `import`/`export`.

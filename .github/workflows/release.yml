@@ -1,64 +1,62 @@
 name: Release
 on:
   push:
-    branches: [ "dev" , "main" ]
+    branches: ["main"]
   workflow_dispatch:
 # The build job has no concurrency group: GitHub keeps only one pending run per group and
 # cancels the rest, which would skip releases. Build runs go in parallel instead, and the tag
 # push below decides who gets each version. Only promote-latest has a group (see there).
 jobs:
+  # Lint, typecheck, tests and build: a failure here blocks the release.
+  # Manual runs are only allowed from main. The full ref is compared because a manual run can
+  # also start from a tag, and a tag named main would match ref_name. When this job is skipped,
+  # the jobs that need it are skipped too.
+  checks:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+
   build:
-    # Manual runs are only allowed from the dev or main branch. The full ref is compared because
-    # a manual run can also start from a tag, and a tag named dev or main would match ref_name.
-    if: ${{ github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' }}
+    needs: checks
     runs-on: ubuntu-latest
 
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      # Version format: vMAJOR.MINOR.BUILD.REVISION, each part 0-99 with no leading zero, e.g. v1.2.10.4.
-      # dev bumps REVISION; main bumps BUILD and resets REVISION to 0. Manual runs follow the branch they run on.
+      # Version format: vMAJOR.MINOR.PATCH, each part 0-99 with no leading zero, e.g. v1.2.10.
+      # Every push to main (or manual run) bumps PATCH.
       # When a part passes 99 it resets to 0 and carries into the next part. MAJOR never wraps: past 99 the run fails.
       - name: Reserve version tag
         id: version
-        env:
-          BRANCH: ${{ github.ref_name }}
         run: |
-          pattern='^v[0-9]{1,2}(\.[0-9]{1,2}){3}$'
-          # Tag message names the branch and run, so a re-run can find its own tag and
+          pattern='^v[0-9]{1,2}(\.[0-9]{1,2}){2}$'
+          # Tag message names the run, so a re-run can find its own tag and
           # every tag is a new object (a plain tag on the same commit as another run's
           # would match it, and the push would "succeed" as a no-op).
-          marker="(branch $BRANCH, run $GITHUB_RUN_ID)"
+          marker="(run $GITHUB_RUN_ID)"
 
           next_version() {
+            # Older tags have a fourth part (v0.0.5.0): drop it, so numbering carries on from there.
             # Parts are 1 or 2 digits, so sort numerically per part (sort -V), not lexically.
-            latest_tag=$(git tag --list 'v*' | grep -E "$pattern" | sort -V | tail -n 1 || true)
-            latest_tag=${latest_tag:-v0.0.0.0}
-            IFS='.' read -r major minor build revision <<< "${latest_tag#v}"
+            latest=$(git tag --list 'v*' | grep -E '^v[0-9]{1,2}(\.[0-9]{1,2}){2,3}$' | cut -d. -f1-3 | sort -V | tail -n 1 || true)
+            latest=${latest:-v0.0.0}
+            IFS='.' read -r major minor patch <<< "${latest#v}"
             # 10# forces base 10 so a zero-padded part like "08" isn't read as octal.
-            major=$((10#$major)); minor=$((10#$minor)); build=$((10#$build)); revision=$((10#$revision))
-            bump_build=true
-            if [ "$BRANCH" = "dev" ]; then
-              revision=$(((revision + 1) % 100))
-              if [ $revision -ne 0 ]; then bump_build=false; fi
-            else
-              revision=0
-            fi
-            if [ "$bump_build" = true ]; then
-              build=$(((build + 1) % 100))
-              if [ $build -eq 0 ]; then
-                minor=$(((minor + 1) % 100))
-                if [ $minor -eq 0 ]; then
-                  major=$((major + 1))
-                fi
+            major=$((10#$major)); minor=$((10#$minor)); patch=$((10#$patch))
+            patch=$(((patch + 1) % 100))
+            if [ $patch -eq 0 ]; then
+              minor=$(((minor + 1) % 100))
+              if [ $minor -eq 0 ]; then
+                major=$((major + 1))
               fi
             fi
             if [ $major -gt 99 ]; then
-              echo "::error::Version overflow: $latest_tag is the last version with a 2-digit MAJOR"
+              echo "::error::Version overflow: $latest is the last version with a 2-digit MAJOR"
               exit 1
             fi
-            version="v$major.$minor.$build.$revision"
+            version="v$major.$minor.$patch"
           }
 
           git config user.name "github-actions[bot]"
@@ -79,7 +77,7 @@ jobs:
           # atomic claim: if another run took this version first, refetch and try the next one.
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             next_version
-            echo "Attempt $attempt: latest tag $latest_tag -> trying $version"
+            echo "Attempt $attempt: latest version $latest -> trying $version"
             git tag -a "$version" "$GITHUB_SHA" -m "Release $version $marker"
             if push_output=$(git push --quiet origin "refs/tags/$version" 2>&1); then
               echo "Reserved $version"
@@ -117,22 +115,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
-          BRANCH: ${{ github.ref_name }}
         run: |
           # A re-run whose release already exists has nothing left to do.
           if gh release view "$VERSION" > /dev/null 2>&1; then
             echo "Release $VERSION already exists"
             exit 0
           fi
-          # dev builds are pre-releases and never Latest. main releases are marked Latest right
-          # away, so there is always one even if promote-latest fails; parallel runs can publish
-          # out of order, so promote-latest then corrects Latest to the highest version.
-          if [ "$BRANCH" = "dev" ]; then flags=(--prerelease --latest=false); else flags=(--latest); fi
-          gh release create "$VERSION" --verify-tag --title "Release $VERSION" --generate-notes "${flags[@]}"
+          # Marked Latest right away, so there is always one even if promote-latest fails; parallel
+          # runs can publish out of order, so promote-latest then corrects Latest to the highest version.
+          gh release create "$VERSION" --verify-tag --title "Release $VERSION" --generate-notes --latest
 
   promote-latest:
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -144,16 +138,16 @@ jobs:
       group: release-promote-latest
       cancel-in-progress: false
     steps:
-      - name: Mark the highest main release as Latest
+      - name: Mark the highest release as Latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           # Listing on its own line so an API error fails the step instead of looking like "no releases".
           tags=$(gh release list --exclude-pre-releases --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')
-          top=$(grep -E '^v[0-9]{1,2}(\.[0-9]{1,2}){3}$' <<< "$tags" | sort -V | tail -n 1 || true)
+          top=$(grep -E '^v[0-9]{1,2}(\.[0-9]{1,2}){2}$' <<< "$tags" | sort -V | tail -n 1 || true)
           if [ -z "$top" ]; then
-            echo "No main release to mark as Latest"
+            echo "No release to mark as Latest"
             exit 0
           fi
           echo "Marking $top as Latest"

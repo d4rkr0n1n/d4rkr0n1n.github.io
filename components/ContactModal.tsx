@@ -37,7 +37,9 @@ export function ContactModal({ open, onClose }: { open: boolean; onClose: () => 
   if (!open) return null;
 
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click; keyboard users close with Escape or the button
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/80 px-4 backdrop-blur-sm" onClick={onClose}>
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role -- the click handler only stops backdrop closes; focus is trapped by hand instead of with <dialog> */}
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="contact-title" onClick={(e) => e.stopPropagation()} className="shell-card w-full max-w-md animate-rise overflow-hidden rounded-xl shadow-glow">
         <div className="flex h-12 items-center justify-between border-b border-line bg-[#151b18] px-4">
           <span className="flex items-center gap-2 text-[10px] text-faded"><TerminalSquare size={12}/> ~/mridul/contact</span>

@@ -27,7 +27,7 @@ function components(base: { blob: string; raw: string }): Components {
     p: ({ children }) => <p className="my-5 text-[13px] leading-7 text-[#a7b7a9] sm:text-sm sm:leading-8">{children}</p>,
     strong: ({ children }) => <strong className="font-medium text-cream">{children}</strong>,
     a: ({ href, children }) => { const url = resolve(href, base, "link"); const external = !!url && !url.startsWith("#"); return <a href={url} className="text-phosphor underline decoration-phosphor/30 underline-offset-4 transition-colors hover:decoration-phosphor" {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</a>; },
-    // plain <img>: the static export has no next/image optimisation
+    // oxlint-disable-next-line nextjs/no-img-element -- the static export has no next/image optimisation
     img: ({ src, alt }) => <img src={resolve(typeof src === "string" ? src : undefined, base, "image")} alt={alt ?? ""} loading="lazy" className="inline-block h-5 align-middle" />,
     ul: ({ children }) => <ul className="my-5 space-y-2 text-[13px] leading-7 text-[#a7b7a9] sm:text-sm [&>li]:relative [&>li]:pl-6 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:text-phosphor [&>li]:before:content-['>']">{children}</ul>,
     ol: ({ children }) => <ol className="my-5 list-decimal space-y-3 pl-6 text-[13px] leading-7 text-[#a7b7a9] marker:text-phosphor sm:text-sm">{children}</ol>,

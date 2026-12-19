@@ -35,6 +35,7 @@ export function Terminal() {
     setHistory((old) => [...old, ...next]);
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- mouse shortcut only; the input is reachable with Tab
     <div className="shell-card overflow-hidden rounded-xl shadow-glow" onClick={() => inputRef.current?.focus()}>
       <div className="flex h-12 items-center justify-between border-b border-line bg-[#151b18] px-4">
         <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#e67d70]"/><span className="h-2.5 w-2.5 rounded-full bg-[#dfba65]"/><span className="h-2.5 w-2.5 rounded-full bg-[#85c47a]"/></div>
