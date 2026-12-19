@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   description: summary,
   alternates: { canonical: "/projects/spring-boot-hello-world" },
   openGraph: { title: "Spring Boot Hello World / FDE Project", description: summary, url: "/projects/spring-boot-hello-world", siteName: "Mridul Roy", type: "article", images: [{ url: "/og.png", width: 1200, height: 630, type: "image/png" }] },
+  twitter: { card: "summary_large_image", title: "Spring Boot Hello World / FDE Project", description: summary, images: [{ url: "/og.png", width: 1200, height: 630, type: "image/png" }] },
 };
 
 async function getReadme() {
@@ -35,7 +36,7 @@ async function getReadme() {
 export default async function SpringBootHelloWorld() {
   const readme = await getReadme();
   return (
-    <main className="min-h-screen overflow-x-hidden bg-void text-cream">
+    <main className="min-h-screen overflow-x-clip bg-void text-cream">
       <div className="fixed inset-0 pointer-events-none grid-bg opacity-40" />
       <div className="relative z-10">
         <header className="sticky top-0 z-40 border-b border-line bg-void/90 backdrop-blur-xl"><div className="mx-auto flex h-18.5 max-w-330 items-center justify-between px-5 sm:px-8 lg:px-12"><Link href="/" className="flex items-center gap-3" aria-label="Mridul Roy home"><span className="flex h-9 w-9 items-center justify-center rounded-md border border-phosphor/50 bg-phosphor/10 font-bold text-phosphor">M<span className="animate-blink">_</span></span><span className="text-sm font-medium tracking-[-.04em]">MRIDUL<span className="text-phosphor">.</span>ROY</span></Link><Link href="/#work" className="flex items-center gap-2 text-[11px] text-faded hover:text-phosphor"><ArrowLeft size={13}/> /WORK</Link></div></header>
