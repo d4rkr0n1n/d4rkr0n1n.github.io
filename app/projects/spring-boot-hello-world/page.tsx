@@ -40,10 +40,10 @@ export default async function SpringBootHelloWorld() {
       <div className="fixed inset-0 pointer-events-none grid-bg opacity-40" />
       <div className="relative z-10">
         <header className="sticky top-0 z-40 border-b border-line bg-void/90 backdrop-blur-xl"><div className="mx-auto flex h-18.5 max-w-330 items-center justify-between px-5 sm:px-8 lg:px-12"><Link href="/" className="flex items-center gap-3" aria-label="Mridul Roy home"><span className="flex h-9 w-9 items-center justify-center rounded-md border border-phosphor/50 bg-phosphor/10 font-bold text-phosphor">M<span className="animate-blink">_</span></span><span className="text-sm font-medium tracking-[-.04em]">MRIDUL<span className="text-phosphor">.</span>ROY</span></Link><Link href="/#work" className="flex items-center gap-2 text-[11px] text-faded hover:text-phosphor"><ArrowLeft size={13}/> /WORK</Link></div></header>
-        <article className="mx-auto max-w-[860px] px-5 pb-28 pt-16 sm:px-8">
+        <article className="mx-auto max-w-215 px-5 pb-28 pt-16 sm:px-8">
           <div className="section-label">FDE PROJECT / CASE FILE</div>
-          <h1 className="mt-5 break-words font-sans text-4xl font-bold leading-[.95] tracking-[-.07em] sm:text-6xl">SPRING BOOT <span className="text-phosphor glow-text">HELLO WORLD_</span></h1>
-          <p className="mt-6 max-w-[640px] text-sm leading-7 text-faded">{summary}</p>
+          <h1 className="mt-5 wrap-break-word font-sans text-4xl font-bold leading-[.95] tracking-[-.07em] sm:text-6xl">SPRING BOOT <span className="text-phosphor glow-text">HELLO WORLD_</span></h1>
+          <p className="mt-6 max-w-160 text-sm leading-7 text-faded">{summary}</p>
           <div className="mt-6 flex flex-wrap gap-2">{tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>
           <div className="mt-8 flex flex-wrap gap-3 border-b border-line pb-10 text-[11px]"><a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 border border-line bg-surface px-4 py-3 text-cream transition-colors hover:border-phosphor/60 hover:text-phosphor"><Github size={14}/> SOURCE <ArrowUpRight size={12}/></a><a href={LIVE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-phosphor px-4 py-3 font-medium text-void transition-shadow hover:shadow-glow">LIVE DEPLOYMENT <ArrowUpRight size={12}/></a></div>
           <Markdown repo={REPO} branch={BRANCH}>{readme}</Markdown>

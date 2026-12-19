@@ -63,7 +63,7 @@ Loaded with `next/font/google` in `app/layout.tsx`.
 - **Container:** `mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12`.
 - **Section rhythm:** `py-28`. Alternate plain `bg-void` sections with banded `border-y border-line bg-[#0b100d]` sections.
 - **Grids:** two columns at `lg` (asymmetric splits like `1.07fr_.93fr` and `.65fr_1.35fr`), three-up representative cards and two-up project cards at `lg`, stats `grid-cols-2 md:grid-cols-4`.
-- **Header:** sticky, `h-[74px]`, `bg-void/90 backdrop-blur-xl`. Full nav from `md` up, hamburger toggle below that.
+- **Header:** sticky, `h-[74px]`, `bg-void/90 backdrop-blur-xl`. Full nav from `md` up, hamburger toggle below that. The open mobile menu is capped at `max-h-[calc(100dvh-75px)]` and scrolls, so every link stays reachable on short screens. `html` has `scroll-padding-top: 5rem` so the header never covers focused links or section anchors.
 - **Radius:** small and squared-off: `rounded-md` for buttons and chips, `rounded-lg` for cards, `rounded-xl` for the terminal and contact panel.
 
 ## Page structure

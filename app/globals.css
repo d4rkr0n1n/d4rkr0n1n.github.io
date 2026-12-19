@@ -2,7 +2,7 @@
 @config "../tailwind.config.ts";
 
 :root { color-scheme: dark; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body { background: #080b0b; color: #eaf0e7; font-family: var(--font-mono), monospace; }
 ::selection { color: #080b0b; background: #b5f66a; }
 ::-webkit-scrollbar { width: 8px; }
