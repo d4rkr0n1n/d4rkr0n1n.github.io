@@ -30,6 +30,9 @@ jobs:
     uses: ./.github/workflows/checks.yml
     permissions:
       contents: read
+      # Only for the coverage-comment job, which is skipped here. GitHub still refuses to start
+      # the run unless everything checks.yml can ask for is granted.
+      pull-requests: write
 
   # Build job
   build:

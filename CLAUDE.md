@@ -24,13 +24,15 @@ npm run build      # production build
 npm run lint       # Oxlint; warnings fail too
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest, one run (npm run test:watch reruns on edit)
+npm run test:coverage  # tests plus coverage: table in the terminal, HTML in coverage/index.html
 npm run start      # serve the production build locally (Pages serves the static ./out instead)
 ```
 
-Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. CI runs the same four.
+Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build`. CI runs the same four.
 
 - **Lint:** Oxlint, configured in `.oxlintrc.json`. ESLint isn't used because its TypeScript plugin doesn't support TypeScript 7. If a rule is wrong for deliberate code, disable it on that line with a reason (`// oxlint-disable-next-line rule -- why`).
 - **Tests:** Vitest with jsdom and Testing Library, in `tests/`. They use a fake `fetch`, so they need no network. They need Node 22.22.2+, 24.15+ or 26+.
+- **Coverage:** `@vitest/coverage-v8`, measured over `app/` and `components/`, including files no test loads. Statements, branches, functions and lines must each stay at 90% or more overall (`thresholds` in `vitest.config.ts`); below that `npm run test:coverage` fails, which blocks the pull request checks, the deploy and the release. Plain `npm test` does not check coverage. In CI, `checks.yml` puts the coverage table on the run's summary page (its Overall column pools the four measures; the limit applies to each measure, not to Overall) and attaches the HTML report as the `coverage-report` artifact (kept 14 days), even when coverage is under the limit; a problem in those two steps does not fail the checks. On pull requests from this repository, the separate `coverage-comment` job posts the same table as one comment and updates it on every push. `actions/upload-code-coverage` is not used because GitHub Code Quality is not available to personal repositories. Keep its version in step with `vitest`.
 
 ## Layout
 
@@ -55,19 +57,21 @@ tests/
   setup.ts                # cleanup after each test, scrollTo stub for jsdom
   Terminal.test.tsx       # terminal commands
   ContactModal.test.tsx   # closing, focus trap, scroll lock
-  Markdown.test.tsx       # link and image resolution, code blocks
-  home.test.tsx           # cards and terminal match app/projects/, safe external links
+  Markdown.test.tsx       # link and image resolution, headings, lists, tables, code blocks
+  home.test.tsx           # cards and terminal match app/projects/, safe external links, phone menu, copy email
+  layout.test.tsx         # language, fonts, link-preview image exists
+  og-image.test.tsx       # link-preview image size and text (next/og is mocked)
   project-pages.test.tsx  # every project page: README render, failed fetch, link preview metadata
 docs/
   screenshot-hero.png  # screenshot used in README.md
 .claude/skills/
   sync-docs/        # skill that keeps README.md, AGENTS.md, CLAUDE.md and DESIGN.md in sync with the code
 tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, glow shadow, keyframes (blink, rise, scan)
-vitest.config.ts    # jsdom environment, `@` alias, test setup file
+vitest.config.ts    # jsdom environment, `@` alias, test setup file, coverage settings
 .oxlintrc.json      # Oxlint plugins; correctness rules are errors
 next.config.mjs     # empty config; static export settings are injected in CI
 .github/
-  dependabot.yml    # daily npm + github-actions updates
+  dependabot.yml    # daily npm + github-actions updates; vitest and @vitest/* are grouped
   workflows/
     nextjs.yml                      # deploy to GitHub Pages on push to main
     checks.yml                      # lint, typecheck, test, build on PRs to main; also called by the two below (Node 24)
@@ -99,10 +103,10 @@ next.config.mjs     # empty config; static export settings are injected in CI
   - **Manual runs** are allowed only from the `main` branch. The job compares the full ref (`refs/heads/main`), so a tag with the same name doesn't pass.
   - **Claiming a version:** the `build` job has no concurrency group, because GitHub would cancel queued runs. Each run pushes an annotated tag whose message names the run ID. If the push fails, the run asks GitHub (`git ls-remote`) what the tag points to: another run's tag means retry with the next version (up to 10 times); its own tag means the push actually landed; no tag means a permission, ruleset or network error, and the run fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version.
   - **Publishing:** `gh release create --verify-tag --generate-notes`. Releases are marked Latest when created, then `promote-latest` marks the highest-numbered release as Latest, so out-of-order runs can't leave Latest on an older version. Only `promote-latest` has a concurrency group; a cancelled queued promote is redundant, but it shows that workflow run as "cancelled" in Actions.
-- `checks.yml` runs `npm ci`, lint, typecheck, tests and build on Node 24. It runs on pull requests to `main`, and `nextjs.yml` and `release.yml` each call it first, so a failure blocks the deploy and the release. A newer push to a pull request cancels its older check; runs on `main` never cancel each other.
+- `checks.yml` runs `npm ci`, lint, typecheck, tests and build on Node 24. Keep its job named `check`: the ruleset on `main` requires a check with that name. Any permission a job in it asks for must also be granted by the `checks` job in `nextjs.yml` and `release.yml`, or those runs will not start. It runs on pull requests to `main`, and `nextjs.yml` and `release.yml` each call it first, so a failure blocks the deploy and the release. A newer push to a pull request cancels its older check; runs on `main` never cancel each other.
 
 ## Git
 
 - Default branch: `main`. Work on a branch and open a pull request to `main`. Merging runs the checks, deploys and creates a release.
-- Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
+- Generated files (`.next/`, `out/`, `coverage/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.
