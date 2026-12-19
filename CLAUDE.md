@@ -21,13 +21,16 @@ Personal portfolio for Mridul Roy (`d4rkr0n1n.github.io`): a single-page, dark, 
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
+npm run lint       # Oxlint; warnings fail too
 npm run typecheck  # tsc --noEmit
+npm test           # Vitest, one run (npm run test:watch reruns on edit)
 npm run start      # serve the production build locally (Pages serves the static ./out instead)
 ```
 
-`npm run lint` still maps to `next lint`, which Next.js 16 removed (it now fails with "Invalid project directory"). There is no ESLint config either, so don't rely on it.
+Before you call a change done, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. CI runs the same four.
 
-There is no test suite. Before you call a change done, run `npm run typecheck` and `npm run build`.
+- **Lint:** Oxlint, configured in `.oxlintrc.json`. ESLint isn't used because its TypeScript plugin doesn't support TypeScript 7. If a rule is wrong for deliberate code, disable it on that line with a reason (`// oxlint-disable-next-line rule -- why`).
+- **Tests:** Vitest with jsdom and Testing Library, in `tests/`. They use a fake `fetch`, so they need no network. They need Node 22.22.2+, 24.15+ or 26+.
 
 ## Layout
 
@@ -48,18 +51,27 @@ components/
   BrandIcons.tsx    # inline SVG `Github` / `Linkedin` icons (lucide-react v1 dropped brand logos; don't import them from lucide)
 public/
   resume/Mridul_Roy_Resume.pdf  # downloadable resume; linked via `RESUME_URL` in page.tsx and the terminal `resume` command
+tests/
+  setup.ts                # cleanup after each test, scrollTo stub for jsdom
+  Terminal.test.tsx       # terminal commands
+  ContactModal.test.tsx   # closing, focus trap, scroll lock
+  Markdown.test.tsx       # link and image resolution, code blocks
+  home.test.tsx           # cards and terminal match app/projects/, safe external links
+  project-pages.test.tsx  # every project page: README render, failed fetch, link preview metadata
 docs/
   screenshot-hero.png  # screenshot used in README.md
 .claude/skills/
   sync-docs/        # skill that keeps README.md, AGENTS.md, CLAUDE.md and DESIGN.md in sync with the code
 tailwind.config.ts  # colour tokens (void, surface, line, phosphor, faded, cream), fonts, glow shadow, keyframes (blink, rise, scan)
+vitest.config.ts    # jsdom environment, `@` alias, test setup file
+.oxlintrc.json      # Oxlint plugins; correctness rules are errors
 next.config.mjs     # empty config; static export settings are injected in CI
 .github/
-  dependabot.yml    # weekly npm + github-actions updates
+  dependabot.yml    # daily npm + github-actions updates
   workflows/
     nextjs.yml                      # deploy to GitHub Pages on push to main
-    build-check-on-dev.yml          # typecheck + build on push to dev (Node 20, no deploy)
-    release.yml                     # tag + GitHub release on push to dev (pre-release) / main
+    checks.yml                      # lint, typecheck, test, build on PRs to main; also called by the two below (Node 24)
+    release.yml                     # tag + GitHub release on push to main
 ```
 
 ## Conventions
@@ -78,20 +90,19 @@ next.config.mjs     # empty config; static export settings are injected in CI
 
 ## Deployment notes
 
-- Production deploys to **GitHub Pages** through `.github/workflows/nextjs.yml` (Node 20, `npm ci`, `next build`, upload `./out`).
+- Production deploys to **GitHub Pages** through `.github/workflows/nextjs.yml` (Node 24, checks, `npm ci`, `next build`, upload `./out`).
 - `next.config.mjs` doesn't set `output: "export"`. The workflow relies on `actions/configure-pages` (`static_site_generator: next`) to inject static export settings and uploads `./out`. Don't add server-only features (API routes, server actions, dynamic SSR, `next/image` optimisation) because they will break the static export.
 - Metadata image files such as `opengraph-image.tsx` export without a file extension, so GitHub Pages serves them with the wrong content type. Generated assets go in `force-static` route handlers named with their extension, like `app/og.png/route.tsx`.
 - To test the export locally, temporarily set `output: "export"` in `next.config.mjs`, run `npm run build`, inspect `out/`, then revert the config and delete `out/`.
-- `release.yml` tags and publishes a GitHub release on every push to `dev` or `main`. It has two jobs, `build` and `promote-latest`, and both need only `contents: write`.
-  - **Versions:** `vMAJOR.MINOR.BUILD.REVISION`, each part 0–99 with no leading zeros. `dev` bumps REVISION (`v0.0.3.7` → `v0.0.3.8`); `main` bumps BUILD and resets REVISION (`v0.0.3.8` → `v0.0.4.0`). A part that passes 99 resets to `0` and carries into the next; MAJOR never wraps, so the run fails after `v99.99.99.99`. With no tags, the first release is `v0.0.0.1` from `dev` or `v0.0.1.0` from `main`. Both branches share one tag sequence, and only tags with four 1–2 digit parts count, compared numerically with `sort -V`.
-  - **Manual runs** are allowed only from the `dev` or `main` branch and follow that branch's rule. The job compares the full ref (`refs/heads/...`), so a tag with the same name doesn't pass.
-  - **Claiming a version:** the `build` job has no concurrency group, because GitHub would cancel queued runs. Each run pushes an annotated tag whose message names the branch and run ID. If the push fails, the run asks GitHub (`git ls-remote`) what the tag points to: another run's tag means retry with the next version (up to 10 times); its own tag means the push actually landed; no tag means a permission, ruleset or network error, and the run fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version.
-  - **Publishing:** `gh release create --verify-tag --generate-notes`. `dev` releases are pre-releases and never Latest. `main` releases are marked Latest when created, then `promote-latest` (main only) marks the highest-numbered `main` release as Latest, so out-of-order runs can't leave Latest on an older version. Only `promote-latest` has a concurrency group; a cancelled queued promote is redundant, but it shows that workflow run as "cancelled" in Actions.
-- `build-check-on-dev.yml` runs `npm ci`, `npm run typecheck` and `npm run build` on Node 20 for every push to `dev`. It deploys nothing and has its own concurrency group, so it never queues behind or cancels a `main` deploy in the `pages` group.
+- `release.yml` tags and publishes a GitHub release on every push to `main`, after the checks pass. Its `build` and `promote-latest` jobs need only `contents: write`.
+  - **Versions:** `vMAJOR.MINOR.PATCH`, each part 0–99 with no leading zeros. Every run bumps PATCH (`v0.0.6` → `v0.0.7`). A part that passes 99 resets to `0` and carries into the next; MAJOR never wraps, so the run fails after `v99.99.99`. With no tags, the first release is `v0.0.1`. Tags up to `v0.0.5.0` had four parts; the fourth is dropped when finding the latest version, so numbering carries on from there. Tags are compared numerically with `sort -V`.
+  - **Manual runs** are allowed only from the `main` branch. The job compares the full ref (`refs/heads/main`), so a tag with the same name doesn't pass.
+  - **Claiming a version:** the `build` job has no concurrency group, because GitHub would cancel queued runs. Each run pushes an annotated tag whose message names the run ID. If the push fails, the run asks GitHub (`git ls-remote`) what the tag points to: another run's tag means retry with the next version (up to 10 times); its own tag means the push actually landed; no tag means a permission, ruleset or network error, and the run fails at once. A re-run reuses the tag its run already pushed and skips the release if it exists, so a failed release step doesn't use up a version.
+  - **Publishing:** `gh release create --verify-tag --generate-notes`. Releases are marked Latest when created, then `promote-latest` marks the highest-numbered release as Latest, so out-of-order runs can't leave Latest on an older version. Only `promote-latest` has a concurrency group; a cancelled queued promote is redundant, but it shows that workflow run as "cancelled" in Actions.
+- `checks.yml` runs `npm ci`, lint, typecheck, tests and build on Node 24. It runs on pull requests to `main`, and `nextjs.yml` and `release.yml` each call it first, so a failure blocks the deploy and the release. A newer push to a pull request cancels its older check; runs on `main` never cancel each other.
 
 ## Git
 
-- Default branch: `main`. Pushing to `main` deploys and creates a release.
-- `dev` is the integration branch. Pushes to it run the build check and create a pre-release.
+- Default branch: `main`. Work on a branch and open a pull request to `main`. Merging runs the checks, deploys and creates a release.
 - Generated files (`.next/`, `out/`, `next-env.d.ts`, `*.tsbuildinfo`) and local settings (`.env*`, `.vscode/`, `.idea/`, `.claude/settings.local.json`) are gitignored. Don't force-add them.
 - Commit only when asked.
