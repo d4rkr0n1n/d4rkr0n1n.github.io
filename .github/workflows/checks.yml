@@ -48,17 +48,21 @@ jobs:
       # These two also run when coverage is under the limit, which is when the details matter most.
       # There is no report if an earlier step or a test failed, so they are skipped then.
       # A problem in these steps must not block the deploy or the release.
+      # "Overall" is everything covered out of everything counted, across the four measures.
       - name: Show coverage on the run page
         if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
         continue-on-error: true
         run: |
           jq -r --arg root "$GITHUB_WORKSPACE/" '
             "## Test coverage", "",
-            "| File | Statements | Branches | Functions | Lines |", "|---|---:|---:|---:|---:|",
+            "| File | Statements | Branches | Functions | Lines | Overall |", "|---|---:|---:|---:|---:|---:|",
             (to_entries[]
               | (if .key == "total" then "**All files**" else "`" + (.key | ltrimstr($root)) + "`" end) as $name
               | .value
-              | "| \($name) | \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% |")
+              | [.statements, .branches, .functions, .lines] as $all
+              | ($all | map(.total) | add) as $total
+              | (if $total == 0 then 100 else ($all | map(.covered) | add) * 10000 / $total | floor / 100 end) as $overall
+              | "| \($name) | \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% | \($overall)% |")
           ' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report
         if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
