@@ -40,6 +40,7 @@ app/
   og.png/route.tsx  # 1200×630 link-preview image built with next/og, statically exported as /og.png
   projects/spring-boot-hello-world/page.tsx  # FDE project page: server component (force-static) that fetches the repo README at build time and renders it with <Markdown>; own sticky header linking back to /#work
   projects/next-form/page.tsx                # same pattern for d4rkr0n1n/next-form (branch master); SOURCE button only, no live deployment
+  projects/form-submit-telegram-update/page.tsx  # same pattern for d4rkr0n1n/form-submit-telegram-update (branch main); SOURCE + LIVE DEPLOYMENT (Vercel) buttons
 components/
   Terminal.tsx      # interactive terminal; commands live in the `commands` map (help, about, skills, experience, projects, contact, resume, sudo, clear)
   ContactModal.tsx  # "Initiate Contact" dialog (role="dialog", focus trap, Escape to close); channels in the `channels` array
